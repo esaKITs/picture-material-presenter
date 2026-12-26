@@ -1,107 +1,83 @@
-# esaKITs A-5 絵教材 Presenter
+[English](README.md) | [日本語](README.ja.md)
 
-**Picture Material Presenter for Japanese Language Teaching**  
-公開β版: **v0.8.7**
+# Picture Material Presenter by esaKITs
 
-日本語教育の授業で、絵教材・PDF・画像を読み込み、答え、かな／漢字、活用形、アクセント、無声化情報などを提示するためのブラウザベース教材提示ツールです。
+**A browser-based picture card and teaching material presenter for Japanese language education (A-5).**
 
-![esaKITs A-5 絵教材 Presenter](docs/screenshot.png)
+[**Open Picture Material Presenter**](https://esakits.github.io/picture-material-presenter/) · [Japanese documentation](README.ja.md) · [esaKITs tools](https://esakits.github.io/)
 
-## 特徴
+Current public version: **v0.11.0 beta** (verified on 26 December 2026).
 
-- PDF・画像・ZIP・CSVの読み込み
-- 1ページ／1画像を1カードとして授業提示
-- ひらがな／漢字／漢字＋ルビの切り替え
-- 動詞・形容詞の活用形表示
-- 日本語アクセント表示
-  - 核表示
-  - 曲線表示
-  - 核＋曲線
-  - 動詞・形容詞の 0／−2 表示
-- 無声化対象モーラの点線丸囲み表示
-- フォント、文字色、文字サイズ、太さ、表示位置等の調整
-- 対応ブラウザでPC内フォントを読み込み、一覧から選択
-- 教師用表示と学習者用書き出し
-- ローカル保存（IndexedDB）
-- UniDic `lex.csv` を利用した語彙・用言情報の補完
-- β課デモ教材を内蔵
+Picture Material Presenter helps Japanese language teachers turn existing picture cards, illustrations, PDFs and vocabulary lists into interactive classroom materials. Instead of preparing separate PowerPoint slides for every combination of picture, answer, conjugation and pronunciation information, teachers can reuse a single set of materials and control what is displayed during a lesson.
 
-## すぐ試す
+It is designed for vocabulary introduction and retrieval practice, verb and adjective conjugation, Japanese pitch accent and vowel devoicing instruction, and learner review. Open the web application in a browser; no application installation is required.
 
-GitHub Pagesで公開した場合は、公開URLを開くだけで利用できます。
+![Picture Material Presenter v0.11.0 start screen showing image/PDF import, vocabulary list import and teacher material options](docs/screenshots/v0.11.0-start.jpg)
 
-ローカルでは `index.html` をブラウザで開いて利用できます。ただし、PDF表示ではPDF.jsをCDNから取得するため、通常はインターネット接続が必要です。PC内フォントの読み込み機能は、ブラウザの対応状況と権限設定に依存します。GitHub PagesのようなHTTPS環境での利用を推奨します。
+*The start screen of the public beta, captured from the live application. The application interface shown is in Japanese.*
 
-### β課デモ
+## What can you do with it?
 
-画面の教材メニューから **β課** を開くと、10枚のデモ教材をすぐに確認できます。アクセント表示、無声化表示、動詞・形容詞の形表示など、A-5の主要機能を試せます。
+| Teaching task | Features |
+| --- | --- |
+| Prepare materials | Import images and PDFs; use text/CSV vocabulary lists or enter words directly; edit answers and reuse teacher material files. |
+| Present picture cards | Reveal and hide answers; move between cards; shuffle; switch between monochrome and colour; enter full-screen mode. |
+| Teach Japanese vocabulary and grammar | Switch between hiragana, kanji and kanji with furigana; select verb/adjective forms; show two forms together or in stages. |
+| Teach pronunciation | Show pitch-accent nuclei, pitch-accent curves, and dotted-circle markings for morae in vowel-devoicing environments when the relevant data is available. |
+| Adapt the display | Set font, size, weight, colour, answer position, image fitting and other display options for a material set; make exceptions for individual cards. |
+| Annotate | Use the pen and eraser to mark materials during presentation. |
+| Assist image preparation | Copy image-generation prompts for the current card or the vocabulary set to use with a separate image-generation tool. The presenter itself does not generate illustrations. |
+| Select PDF materials | Extract text-based tags from a specified page region, preview the extraction and filter cards by tag (V, A, N, E or untagged). |
+| Support learner review | Preview a simplified learner mode; export learner materials after confirming the necessary distribution rights. |
+| Prepare quizzes | Create printable A4 picture-based quizzes with answer spaces, configurable question count, part-of-speech selection, ordering and a score field. |
 
-β課の対応データは [`demo_beta/beta_lesson_list.csv`](demo_beta/beta_lesson_list.csv) にあります。
+## Quick start
 
-## 基本操作
+1. Open the [public application](https://esakits.github.io/picture-material-presenter/).
+2. Select **画像・PDF** (Images/PDF), **語彙リスト** (Vocabulary list), or **教師用教材を開く** (Open teacher materials). To explore without preparing files, select **サンプルを見る** (View sample).
+3. Open the menu and select **授業で使う** (Use in class). Choose the answer format, forms and phonetic information, and adjust the visual presentation.
+4. Present the picture first, then reveal the answer, change the displayed form if needed, and continue to the next card. Use the arrow buttons or keyboard shortcuts; Space/Enter reveals the answer and advances.
+5. Save the teacher materials for reuse. Use **学習者に配る** (Distribute to learners) or **小テストを作る** (Create a quiz) when needed.
 
-1. PDF、画像、ZIP、CSVを画面へドラッグ＆ドロップするか、教材メニューから読み込みます。
-2. ［表示内容］で、ひらがな／漢字、活用形、アクセント、無声化など「何を見せるか」を設定します。
-3. ［表示］で、フォント、文字色、大きさ、位置など「どう見せるか」を設定します。
-4. 授業中は［答え］、［次の形］、［アクセント］等の操作で提示を切り替えます。
+The built-in beta lesson contains ten example cards. In the live v0.11.0 beta, opening the sample and revealing the first answer were checked successfully. The other options listed above are provided by the interface; this documentation is not a comprehensive compatibility or usability evaluation.
 
-## アクセント表示
+## Japanese pronunciation features
 
-アクセント情報は、原則として**かな表示時のみ**描画します。
+- **Pitch accent:** Display the accent nucleus, a stylised pitch contour, both, or neither. With appropriate card data, predicate labels such as 0/−2 can be shown. The application uses a classroom convention of −2 for the verb *masu* form. These labels should not be interpreted as universally applicable accent rules.
+- **Vowel devoicing:** Dotted circles identify morae in a potential devoicing environment, independently of the main text colour. The optional environment label provides additional context. A mark identifies a phonetic environment, not a measurement or guarantee of actual devoicing.
+- The phonetic markings are displayed with the hiragana answer when data is available, not with the kanji or kanji-plus-furigana display.
+- Teachers can review and correct card data. Optional UniDic support uses a separately obtained official `lex.csv` file for lexical information such as readings, parts of speech and accent. UniDic dictionary data is not bundled in the presenter.
 
-- 名詞・な形容詞：核位置または無核情報を表示
-- 動詞・い形容詞：0／−2型を語の直後に表示可能
-- 動詞のます形：A-5の授業表示では一律 −2 として扱う設定
-- 曲線は核表示と別色で、基本的に「へ」のような滑らかな山形で表示
+## Sample data
 
-## 無声化表示
+The following repository files provide examples of the answer and lexical data structures. The built-in demo can also be opened directly in the web application.
 
-無声化は「実際に無声化した」と断定するものではなく、教材上の**無声化対象／無声化環境**を示す情報として扱います。
+- [Answer template](samples/answer_template.csv)
+- [Example CSV](samples/csv_example.csv)
+- [Compact UniDic index template](samples/unidic_compact_template.csv)
+- [Beta lesson list (reference data)](demo_beta/beta_lesson_list.csv)
 
-標準表示は、対象モーラを**点線の丸で囲む方式**です。文字色に依存せず、アクセント表示と同時に利用できます。
+## Browser, privacy and distribution
 
-## UniDic
+- Use a modern browser. Full-screen operation, file selection, local font access and printing may vary by browser/device. An Internet connection may be needed, including for PDF.js or other externally loaded resources.
+- Imported teaching materials are handled within the browser. The presenter does not itself provide a service that uploads those materials to a server.
+- Save important teacher material files separately; browser storage should not be treated as the only backup.
+- Learner exports require the teacher to confirm the rights to distribute the included material. The export is intended to use reduced-resolution display images rather than original PDFs/images; it is not a guarantee against copying.
 
-A-5本体にはUniDic辞書データを同梱していません。利用者が国立国語研究所の公式UniDicを取得し、`lex.csv` をA-5に読み込ませます。
+## About the project
 
-A-5は主に `orthBase / cType / lForm / aType` を参照し、必要な情報を端末内で索引化します。
+Developed by **Tetsuya Esaki (江崎哲也), University of Yamanashi**, as part of **esaKITs — Enhanced Smart AI Kits**, a project developing practical digital tools for teaching, learning and phonetics.
 
-## サンプルファイル
+The application is intended to reduce repetitive preparation and support flexible teaching. No measured improvement in learning outcomes is claimed here. It is a public beta and is subject to continuing development.
 
-- [`samples/answer_template.csv`](samples/answer_template.csv) — 答えデータ用テンプレート
-- [`samples/csv_example.csv`](samples/csv_example.csv) — CSV記入例
-- [`samples/unidic_compact_template.csv`](samples/unidic_compact_template.csv) — 軽量UniDic索引用テンプレート
+## Citation
 
-## データとプライバシー
+Suggested software citation for the currently published version:
 
-読み込んだ教材ファイルをA-5自身が外部サーバーへアップロードする機能はありません。教材管理と設定はブラウザ内で処理します。
+> Esaki, T. (2026). *Picture Material Presenter by esaKITs* (Version 0.11.0 beta) [Web application]. https://esakits.github.io/picture-material-presenter/
 
-PDF表示のためPDF.jsをCDNから読み込む場合など、外部ライブラリ取得の通信は発生します。
+The existing [CITATION.cff](CITATION.cff) and [changelog](CHANGELOG.md) describe an earlier v0.8.7 release; the version in the live application is the reference for this README.
 
-## β版について
+## Copyright and license
 
-本バージョンは研究開発・授業実践のための**公開β版**です。授業での実用を優先しながら継続的に改善しています。
-
-現時点の主な確認事項・制約：
-
-- UniDic連携は利用者側で公式 `lex.csv` の設定が必要です。
-- PDF.jsは外部CDNを利用します。
-- ブラウザ・OS・ローカルフォント環境によって表示差が生じる場合があります。
-- アクセント・無声化情報は教材データに依存します。自動補完結果は必要に応じて教師が確認・修正してください。
-
-## 開発
-
-**Tetsuya Esaki / 江崎哲也**  
-University of Yamanashi / 山梨大学
-
-Japanese phonetics, English phonetics, Japanese language education / teaching-tool development
-
-## 引用
-
-研究・発表等で本ツールに言及する場合は、リポジトリ内の [`CITATION.cff`](CITATION.cff) を参照してください。
-
-## 著作権・利用条件
-
-現段階では、ソースコードにオープンソースライセンスを付与していません。詳細は [`LICENSE.md`](LICENSE.md) を参照してください。
-
-第三者ライブラリについては [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) を参照してください。
+© 2026 Tetsuya Esaki. All rights reserved. The repository is publicly viewable; the source is not currently released under an open-source license. See [LICENSE.md](LICENSE.md) and [third-party notices](THIRD_PARTY_NOTICES.md).
