@@ -33,9 +33,11 @@ jobs:
           echo '6ac4784f98c1f2aca5ba730eebc4fba08bea0f3a891e238cff9a8ac30d021f9e  _site/index.html' | sha256sum --check --strict
           grep -q 'v0.11.0' _site/index.html
           grep -q 'startDemoBtn' _site/index.html
+          mkdir -p _site/preview
+          cp _site/index.html _site/preview/index.html
           python3 - <<'PY'
           from pathlib import Path
-          p = Path('_site/index.html')
+          p = Path('_site/preview/index.html')
           s = p.read_text()
           import re
           # Add a compact license link adjacent to the existing copyright text.
