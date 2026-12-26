@@ -33,6 +33,41 @@ jobs:
           echo '6ac4784f98c1f2aca5ba730eebc4fba08bea0f3a891e238cff9a8ac30d021f9e  _site/index.html' | sha256sum --check --strict
           grep -q 'v0.11.0' _site/index.html
           grep -q 'startDemoBtn' _site/index.html
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('_site/index.html')
+          s = p.read_text()
+          import re
+          # Add a compact license link adjacent to the existing copyright text.
+          pattern = r'(©\s*2026\s*(?:T\.\s*Esaki|Tetsuya Esaki)\s*/\s*esaKITs)'
+          link = ' · <a href="https://github.com/esaKITs/picture-material-presenter/blob/main/LICENSE.md" target="_blank" rel="noopener noreferrer">Free to use · Not for resale</a>'
+          # Only edit literal HTML text, not JavaScript templates or strings.
+          from html.parser import HTMLParser
+          class Scan(HTMLParser):
+              def __init__(self):
+                  super().__init__(convert_charrefs=False)
+                  self.skip = 0
+                  self.hits = []
+              def handle_starttag(self, tag, attrs):
+                  if tag in ('script','style'): self.skip += 1
+              def handle_endtag(self, tag):
+                  if tag in ('script','style'): self.skip -= 1
+              def handle_data(self, data):
+                  if not self.skip and re.search(pattern, data):
+                      line,col = self.getpos()
+                      self.hits.append((line,col,data))
+          scan=Scan()
+          scan.feed(s)
+          assert scan.hits, 'Existing copyright text not found; refusing deployment'
+          lines=s.splitlines(keepends=True)
+          for line,col,data in reversed(scan.hits):
+              offset=sum(map(len,lines[:line-1]))+col
+              m=re.search(pattern,data)
+              pos=offset+m.end()
+              s=s[:pos]+link+s[pos:]
+          assert 'Free to use · Not for resale' in s
+          p.write_text(s)
+          PY
           touch _site/.nojekyll
 
       - name: Upload Pages artifact
