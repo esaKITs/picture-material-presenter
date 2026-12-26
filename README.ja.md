@@ -91,4 +91,4 @@ esaKITs（Enhanced Smart AI Kits）は、教育・学習・音声学のための
 
 ## 著作権・利用条件
 
-© 2026 Tetsuya Esaki. All rights reserved. リポジトリは公開されていますが、現時点でソースコードにオープンソースライセンスを付与していません。詳細は [LICENSE.md](LICENSE.md) および [第三者ライブラリの通知](THIRD_PARTY_NOTICES.md) を参照してください。
+© 2026 Tetsuya Esaki / esaKITs. 無料で利用できます（有料授業での利用も可）。原作者・esaKITsの明記、改変版の明示、同一利用条件の維持を条件に、改変・無料再配布を認めます。ツール自体および改変版の販売・有料提供には事前の書面による許諾が必要です。オープンソースライセンスではありません。詳細は [LICENSE.md](LICENSE.md) および [第三者ライブラリの通知](THIRD_PARTY_NOTICES.md) を参照してください。
