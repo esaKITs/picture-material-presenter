@@ -1,22 +1,38 @@
 # Copyright and Terms of Use / 著作権・利用条件
 
-Copyright © 2026 Tetsuya Esaki / esaKITs. All rights reserved.
+Copyright © 2026 Tetsuya Esaki / esaKITs.
 
 ## 日本語
 
-本ツールの公開版は、教育・研究・個人学習のために無料で利用できます。有料授業での利用も可能です。利用者が適法に作成した教材は、本ツールの所定の書き出し機能を通じて配布できます（第三者の権利を遵守してください）。
+本ツールは無料で利用できます。教育・研究・個人学習、有料授業での利用も可能です。
 
-法令または適用されるGitHub利用規約により認められる場合を除き、本ツール自体またはそのソースコードの複製、改変、再配布、再公開、再許諾、販売、有料サービスとしての提供には、著作権者の事前の書面による許諾が必要です。改変版についても同様です。
+本ツールおよびそのソースコードの複製、改変、無料での再配布・再公開を、以下の条件で許諾します。
 
-ソースコードの公開はオープンソースライセンスの付与を意味しません。
+- 原作者（Tetsuya Esaki / 江崎哲也）および esaKITs の名称、著作権表示、原版へのリンク、本利用条件を保持してください。
+- 再公開するツールの画面または容易に確認できる著作権表示欄に原作者と esaKITs を明記してください。改変版の場合は改変版であることも明示し、公式版や原作者の承認を受けた版であるとの誤解を招かないようにしてください。
+- 再配布先にも本利用条件を適用してください。
+
+本ツール、ソースコードおよびその改変版の販売、有料配布、有料サービスとしての提供、または有料製品への組み込みによる販売には、著作権者の事前の書面による許諾が必要です。ただし、通常の有料授業での利用や、利用者が適法に作成した教材の配布・販売は、この制限の対象外です。
+
+法令または適用されるGitHub利用規約によって認められる権利は制限しません。本利用条件は販売等を制限するため、オープンソースライセンスではありません。
+
+原版: https://github.com/esaKITs/picture-material-presenter
 
 ## English
 
-The published application may be used free of charge for education, research and personal learning, including use in paid classes. Users may distribute lawfully created teaching materials through the application's intended export features, subject to third-party rights.
+The application is free to use, including for education, research, personal learning and paid classes.
 
-Except as permitted by applicable law or applicable GitHub Terms of Service, prior written permission from the copyright holder is required to copy, modify, redistribute, republish, sublicense, sell or offer the software or its source code as a paid service, including modified versions.
+Permission is granted to copy, modify, redistribute and republish the software and its source code free of charge, subject to the following conditions:
 
-Public availability of the source code does not constitute an open-source license.
+- Retain the original author's name (Tetsuya Esaki), the esaKITs name, copyright notice, link to the original project and these terms.
+- Display attribution to the original author and esaKITs in the republished application's interface or a readily accessible credits section. Clearly identify modified versions as such and do not imply official status or endorsement.
+- Redistribute under these same terms.
+
+Selling, distributing for a fee, offering as a paid software service, or selling as part of a paid product the software, its source code or modified versions requires prior written permission from the copyright holder. Ordinary use in paid classes and distribution or sale of lawfully created teaching materials are not subject to this restriction.
+
+Rights granted by applicable law or applicable GitHub Terms of Service are unaffected. Because these terms restrict sale and paid distribution, they are not an open-source license.
+
+Original project: https://github.com/esaKITs/picture-material-presenter
 
 ## Third-party components / 第三者の著作物
 
