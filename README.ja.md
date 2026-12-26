@@ -1,6 +1,6 @@
 [English](README.md) | [日本語](README.ja.md)
 
-# Picture Material Presenter by esaKITs（絵カードプレゼンター）
+# A-5 絵教材プレゼンター（Picture Material Presenter）
 
 **日本語教育のための絵カード・教材提示ツール（A-5）**
 

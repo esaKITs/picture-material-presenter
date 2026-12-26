@@ -2,7 +2,7 @@
 
 # Picture Material Presenter by esaKITs
 
-**A browser-based picture card and teaching material presenter for Japanese language education (A-5).**
+**A browser-based picture card and teaching material presenter for Japanese language education (A-5; 絵教材プレゼンター).**
 
 [**Open Picture Material Presenter**](https://esakits.github.io/picture-material-presenter/) · [Japanese documentation](README.ja.md) · [esaKITs tools](https://esakits.github.io/)
 
