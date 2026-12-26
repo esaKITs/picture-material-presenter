@@ -80,4 +80,4 @@ The existing [CITATION.cff](CITATION.cff) and [changelog](CHANGELOG.md) describe
 
 ## Copyright and license
 
-© 2026 Tetsuya Esaki. All rights reserved. The repository is publicly viewable; the source is not currently released under an open-source license. See [LICENSE.md](LICENSE.md) and [third-party notices](THIRD_PARTY_NOTICES.md).
+© 2026 Tetsuya Esaki / esaKITs. Free to use, including in paid classes. Modification and free redistribution are permitted with attribution, identification of modified versions, and retention of the same terms. Sale or paid distribution of the software or modified versions requires prior written permission. This is not an open-source license. See [LICENSE.md](LICENSE.md) and [third-party notices](THIRD_PARTY_NOTICES.md).
