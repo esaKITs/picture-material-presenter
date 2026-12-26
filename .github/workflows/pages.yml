@@ -29,8 +29,8 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p _site
-          cat .payload_v011_seo/part{00..11} | base64 --decode | gzip --decompress > _site/index.html
-          echo 'a0fa33a74ca171ed955db9ccf7726cc5fe669e130ab34a37ab971fcbf515316c  _site/index.html' | sha256sum --check --strict
+          cat .payload_v011_seo_name/part{00..11} | base64 --decode | gzip --decompress > _site/index.html
+          echo '6ac4784f98c1f2aca5ba730eebc4fba08bea0f3a891e238cff9a8ac30d021f9e  _site/index.html' | sha256sum --check --strict
           grep -q 'v0.11.0' _site/index.html
           grep -q 'startDemoBtn' _site/index.html
           touch _site/.nojekyll

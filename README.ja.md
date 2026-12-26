@@ -1,8 +1,8 @@
 [English](README.md) | [日本語](README.ja.md)
 
-# A-5 絵教材プレゼンター（Picture Material Presenter）
+# 絵教材プレゼンター（Picture Material Presenter）
 
-**日本語教育のための絵カード・教材提示ツール（A-5）**
+**日本語教育のための絵カード・教材提示ツール**
 
 [**Picture Material Presenterを開く**](https://esakits.github.io/picture-material-presenter/) · [English documentation](README.md) · [esaKITsツール一覧](https://esakits.github.io/)
 
