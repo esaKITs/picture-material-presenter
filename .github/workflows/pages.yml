@@ -24,7 +24,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Reconstruct and verify v0.11.0
+      - name: Prepare archived v0.11.0 preview and verified v0.14.0
         shell: bash
         run: |
           set -euo pipefail
@@ -70,6 +70,12 @@ jobs:
           assert 'Free to use · Not for resale' in s
           p.write_text(s)
           PY
+          (cd release/v0.14.0 && sha256sum --check --strict ../v0.14.0.sha256)
+          cp -a release/v0.14.0/. _site/
+          grep -q 'v0.14.0' _site/index.html
+          grep -q 'startDemoBtn' _site/index.html
+          test -s _site/a5-unidic-lexical.json.gz
+          test -s _site/a5-devoicing.js
           touch _site/.nojekyll
 
       - name: Upload Pages artifact

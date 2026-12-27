@@ -1,0 +1,8 @@
+A-5 reading data and accent integration (December 2026)
+The reviewed vocabulary, conjugations, and number/counter examples are the user's esaKITs Kana → Romaji Camera reading dictionary (schema 1.2).
+The kana-to-romaji core is adapted from esaKITs Kana → Romaji Camera:
+https://github.com/esaKITs/kana-romaji-camera/blob/main/meikiocr-test/src/romanization-controller.js
+The 38,289 pronunciation mappings and accent aType index are derived from UniDic Lite 1.0.8 (The UniDic Consortium), with the BSD notice in UniDic-LICENSE.txt.
+Accent data are limited to curricular reading matches; isolated lexical candidates do not constitute sentence prosody.
+
+General kanji-bearing lexical fallback: 396,768 surface forms / 418,924 reading-pronunciation variants extracted from UniDic Lite 1.0.8 (orth, kana, pron, pos1, aType). Reviewed curricular entries take priority. Personal-name readings do not override ordinary readings. The verified supplemental compound 皮膚科 is not assigned a dictionary accent.

@@ -1,0 +1,52 @@
+(()=>{
+function tokens(reading){
+ const out=[];let index=0,pause=false,segment=0;
+ for(const c of String(reading||'').normalize('NFC')){
+  if(/[ぁ-ゖァ-ヺー]/.test(c)){
+   if(/[ゃゅょぁぃぅぇぉゎャュョァィゥェォヮ]/.test(c)&&out.at(-1)?.index){out.at(-1).text+=c;continue}
+   out.push({text:c,index:++index,pauseBefore:pause,segment});pause=false
+  }else{out.push({text:c,index:0});segment++;if(!/^[ \t\u3000]$/.test(c))pause=true}
+ }
+ return out
+}
+const mora=s=>tokens(s).filter(t=>t.index).map(t=>t.text);
+
+function path(reading,drop,style='curve',breakAt=[]){
+ const n=mora(reading).length;
+ if(!n||drop===''||drop==null||!Number.isInteger(+drop)||+drop<0||+drop>n)return '';
+ drop=+drop;
+ const heights=Array.from({length:n},(_,i)=>drop===1?(i===0?4:27):i===0?27:drop===0||i<drop?4:27);
+ if(style==='straight'){
+   // Horizontal segments over each mora, vertical changes exactly at its boundary.
+   let d='M 0 '+heights[0];
+   for(let i=1;i<n;i++)if(heights[i]!==heights[i-1])d+=' H '+(i*100/n)+(breakAt.includes(i)?' M '+(i*100/n)+' '+heights[i]:' V '+heights[i]);
+   return d+' H 100';
+ }
+ if(n===1)return 'M 0 '+heights[0]+' L 100 '+heights[0];
+ const pts=heights.map((y,i)=>[(i+.5)*100/n,y]);
+ let d='M 0 '+heights[0]+' L '+pts[0].join(' ');
+ for(let i=1;i<n;i++){const [x,y]=pts[i],[px,py]=pts[i-1],mid=(x+px)/2;d+=' C '+mid+' '+py+' '+mid+' '+y+' '+x+' '+y}
+ return d+' L 100 '+heights[n-1];
+}
+const indices=(v,r)=>[...new Set(String(v??'').split(/[;,\s]+/).filter(x=>/^\d+$/.test(x)).map(Number).filter(x=>x>=1&&x<=mora(r).length))].sort((a,b)=>a-b);
+// Explicitly exclude long-vowel morae, contracted kana, geminates and moraic nasals.
+function devoiceReason(reading,index,romaji=''){
+ const all=tokens(reading).filter(t=>t.index),target=all.find(t=>t.index===Number(index));if(!target)return 'モーラの範囲外';const part=all.filter(t=>t.segment===target.segment);const localReading=part.map(t=>t.text).join('');if(part.length!==all.length){reading=localReading;index=part.indexOf(target)+1;romaji=''}const base=mora(reading),i=Number(index)-1,core=window.A5RomajiCore;
+ if(i<0||i>=base.length)return 'モーラの範囲外';
+ const h=String(base[i]).replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));
+ if(h==='っ')return '促音';if(h==='ん')return '撥音';if(h.length>1||/^[ゃゅょぁぃぅぇぉゎ]$/.test(h))return '拗音';
+ if(!/^[ぁ-ゖー]$/.test(h))return '母音を持たない記号';
+ const pron=mora(core?.pronunciationKana(reading)||reading);
+ const aligned=pron.length===base.length?pron:base;
+ const vowels=aligned.map(m=>core?.romaji(m,'double').match(/[aeiou]$/)?.[0]||'');
+ const known=core?.hasKnownPronunciation(reading);const isLongAt=j=>j>=0&&j<aligned.length&&(aligned[j]==='ー'||!known&&/^[あいうえおアイウエオ]$/.test(aligned[j])&&j>0&&!!vowels[j]&&vowels[j]===vowels[j-1]);
+ if(isLongAt(i)||isLongAt(i+1)||base[i]==='ー'||base[i+1]==='ー')return '長音';
+ const maybeLongAt=j=>j>0&&j<aligned.length&&((vowels[j-1]==='o'&&/^[うウ]$/.test(aligned[j]))||(vowels[j-1]==='e'&&/^[いイ]$/.test(aligned[j])));
+ if(!known&&(maybeLongAt(i)||maybeLongAt(i+1)))return '長音の可能性';
+ const groups=romaji&&core?.alignMora(reading,romaji);
+ if(groups&&groups.some(g=>g.long&&i+1>=g.start&&i+1<g.start+g.span))return '長音';
+ return '';
+}
+function validDevoice(reading,list,romaji=''){const all=Array.isArray(list)?list:indices(list,reading);return {valid:all.filter(i=>!devoiceReason(reading,i,romaji)),invalid:all.filter(i=>!!devoiceReason(reading,i,romaji))}}
+window.A5Phonology={tokens,mora,path,indices,devoiceReason,validDevoice};
+})();
