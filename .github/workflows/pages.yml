@@ -24,7 +24,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Prepare archived v0.11.0 preview and verified v0.15.2
+      - name: Prepare archived v0.11.0 preview and verified v0.15.3
         shell: bash
         run: |
           set -euo pipefail
@@ -37,14 +37,17 @@ jobs:
           cp _site/index.html _site/preview/index.html
           # Preserve the archived preview exactly; the new release carries its own license notice.
           cp -a release/v0.15.2/. _site/
+          cp -a release/v0.15.3/. _site/
           cat release/v0.15.2-matrix/part{00,01} > _site/a5-morph-matrix.bin.gz
-          (cd _site && sha256sum --check --strict ../release/v0.15.2.sha256)
-          grep -q 'v0.15.2' _site/index.html
+          (cd _site && sha256sum --check --strict ../release/v0.15.3.sha256)
+          grep -q 'v0.15.3' _site/index.html
           grep -q 'startDemoBtn' _site/index.html
           test -s _site/a5-unidic-lexical.json.gz
           test -s _site/a5-devoicing.js
           test -s _site/a5-morph-lexicon.json.gz
           test -s _site/a5-morph-matrix.bin.gz
+          test -s _site/manifest.webmanifest
+          test -s _site/icons/apple-touch-icon.png
           touch _site/.nojekyll
 
       - name: Upload Pages artifact
