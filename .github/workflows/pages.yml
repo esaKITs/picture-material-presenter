@@ -24,7 +24,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Prepare archived v0.11.0 preview and verified v0.14.0
+      - name: Prepare archived v0.11.0 preview and verified v0.15.2
         shell: bash
         run: |
           set -euo pipefail
@@ -36,12 +36,15 @@ jobs:
           mkdir -p _site/preview
           cp _site/index.html _site/preview/index.html
           # Preserve the archived preview exactly; the new release carries its own license notice.
-          (cd release/v0.14.0 && sha256sum --check --strict ../v0.14.0.sha256)
-          cp -a release/v0.14.0/. _site/
-          grep -q 'v0.14.0' _site/index.html
+          cp -a release/v0.15.2/. _site/
+          cat release/v0.15.2-matrix/part{00,01} > _site/a5-morph-matrix.bin.gz
+          (cd _site && sha256sum --check --strict ../release/v0.15.2.sha256)
+          grep -q 'v0.15.2' _site/index.html
           grep -q 'startDemoBtn' _site/index.html
           test -s _site/a5-unidic-lexical.json.gz
           test -s _site/a5-devoicing.js
+          test -s _site/a5-morph-lexicon.json.gz
+          test -s _site/a5-morph-matrix.bin.gz
           touch _site/.nojekyll
 
       - name: Upload Pages artifact

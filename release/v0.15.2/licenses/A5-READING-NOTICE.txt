@@ -1,0 +1,25 @@
+A-5 reading data and accent integration (December 2026)
+The reviewed vocabulary, conjugations, and number/counter examples are the user's esaKITs Kana → Romaji Camera reading dictionary (schema 1.2).
+The kana-to-romaji core is adapted from esaKITs Kana → Romaji Camera:
+https://github.com/esaKITs/kana-romaji-camera/blob/main/meikiocr-test/src/romanization-controller.js
+The 38,289 pronunciation mappings and accent aType index are derived from UniDic Lite 1.0.8 (The UniDic Consortium), with the BSD notice in UniDic-LICENSE.txt.
+Accent data are limited to curricular reading matches; isolated lexical candidates do not constitute sentence prosody.
+
+General kanji-bearing lexical fallback: 396,768 surface forms / 418,924 reading-pronunciation variants extracted from UniDic Lite 1.0.8 (orth, kana, pron, pos1, aType). Reviewed curricular entries take priority. Personal-name readings do not override ordinary readings. The verified supplemental compound 皮膚科 is not assigned a dictionary accent.
+
+v0.14.8 — conjugation accent derivation
+UniDic version 1.3.9 User Manual, sections 6.6–6.7, Tables 9–12:
+https://clrd.ninjal.ac.jp/unidic/UNIDIC_manual.pdf
+The derivation uses the aType, aModType and aConType fields of UniDic Lite 1.0.8.
+M1/M2/M4, F1–F6, C1–C5 and P1/P2/P4/P6/P13/P14 are represented in the shared build-time rule functions. The current application uses them for supported curricular paradigms, not unrestricted morphological analysis or arbitrary sentence-level prosody.
+The grammatical head's POS is retained across auxiliary chains. Plain unaccented verb past forms and verified godan potential forms use supplementary conjugation rules (Yamashita, Yoshitaka, 2019, Table 1):
+https://hdl.handle.net/2115/73447
+The polite negative past nucleus is consistent with the example in Nagoya University International Student Center Bulletin 8, Table 8:
+https://nagoya.repo.nii.ac.jp/record/13420/files/ECIS_Kiyou_No8-2.pdf
+Multiple dictionary candidates and missing results remain subject to teacher confirmation. The derived table is not a record of independently measured pitch.
+
+v0.15.0: a5-morph-lexicon.json.gz and a5-morph-matrix.bin.gz are derived
+from UniDic Lite 1.0.8 (UniDic 2.1.2) sys.dic and matrix.bin, using token
+features, word costs and a subset of the original connection matrix.
+See UniDic-LICENSE.txt for the original dictionary license. The browser
+analyzer is restricted to a single lexical/grammatical accent phrase.
