@@ -1,0 +1,19 @@
+const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict');global.window=global;
+for(const f of ['a5-romaji-core.js','a5-reading.js','a5-phonology.js','a5-devoicing.js'])vm.runInThisContext(fs.readFileSync('dist/'+f,'utf8'));
+A5Reading.init(...['a5-reading-data.json','a5-pronunciations.json','a5-accent.json','a5-pos.json','a5-inflection-accent.json'].map(x=>JSON.parse(fs.readFileSync('dist/'+x))));
+const cases=[
+ ['好き','すき',1,97.5,'auto'],['下','した',1,98.4,'auto'],['菊','きく',1,89.3,'auto'],['机','つくえ',1,94.5,'auto'],['寿司','すし',1,61.2,'candidate'],['ひっそり','ひっそり',1,61.8,'candidate'],['切手','きって',1,23.6,'below'],['朽ちた','くちた',1,80.8,'suppressed'],['朽ちた','くちた',2,89.4,'auto'],['相撲','すもう',1,null,'excluded'],['砂','すな',1,null,'excluded'],['住む','すむ',1,null,'excluded'],['ですね','ですね',2,null,'excluded'],['ますね','ますね',2,null,'excluded'],['ですので','ですので',2,null,'excluded'],['ますので','ますので',2,null,'excluded'],['です','です',2,null,'auto'],['ます','ます',2,null,'auto']];
+for(const [surface,reading,index,rate,decision] of cases){const r=A5Devoicing.analyze(reading,{surface,kind:'word',romaji:A5Reading.fromReading(reading)})[index-1];assert.equal(r.rate,rate,surface);assert.equal(r.decision,decision,surface);}
+const editor=fs.readFileSync('dist/a5-vocab-editor.js','utf8');
+function el(tag,cls,txt=''){return {tag,cls,textContent:txt,children:[],attrs:{},classList:{add(){}},append(...n){this.children.push(...n)},replaceChildren(){this.children=[]},setAttribute(k,v){this.attrs[k]=v},showModal(){},close(){}}}
+let kind='word';const phon=el('dialog');const ctx={A5Reading,A5Phonology,A5Devoicing,A5Ruby:{generate:()=>''},ready:true,kind:()=>kind,mode:()=>'double',phon,el,selectRow(){},refreshRow(){},updateStatus(){},A5CardIds:{parse:()=>''}};ctx.window=ctx;vm.createContext(ctx);
+for(const [a,b] of [['function refreshDevoicing','const phon='],['function showPhon','function fillPhon'],['function cleanValue',"body.addEventListener('input'"]])vm.runInContext(editor.slice(editor.indexOf(a),editor.indexOf(b)),ctx);
+const list=n=>[n,...n.children.flatMap(list)];const click=(s)=>{const b=list(phon).find(n=>n.tag==='button'&&n.attrs['aria-label']?.startsWith(s));assert(b,s);b.onclick()};
+const r={surface:'好き',manualReading:true,reading:'すき',devoice:[],conjForms:[]};ctx.calc(r);assert.equal(r.devoice.join(','),'1');ctx.showPhon(r,0,'devoice');click('1モーラ目');assert.equal(r.devoice.length,0);ctx.calc(r);assert.equal(r.devoice.length,0);r.devoiceAnalysis=JSON.parse(JSON.stringify(r.devoiceAnalysis));ctx.calc(r);assert.equal(r.devoice.length,0);ctx.cleanValue(r,'reading','すし');assert.equal(r.devoiceAnalysis.records[0].decision,'candidate');assert.equal(r.devoice.length,0);ctx.showPhon(r,0,'devoice');click('1モーラ目');assert.equal(r.devoice.join(','),'1');ctx.cleanValue(r,'reading','きって');assert.equal(r.devoice.length,0);ctx.showPhon(r,0,'devoice');click('2モーラ目');assert(list(phon).some(n=>n.attrs.role==='alert'));assert.equal(r.devoice.length,0);
+for(const [read,i] of [['きって',2],['スーパー',1],['しゅみ',1],['しんぶん',2]]){const st=A5Devoicing.reconcile(read);assert.equal(A5Devoicing.edit(st,i,true),false)}
+const st=A5Devoicing.reconcile('くちた',{surface:'朽ちた'});assert.equal(A5Devoicing.edit(st,1,true),true);assert.deepEqual(A5Devoicing.selected(st),[1,2]);
+assert.equal(A5Devoicing.analyze('す',{surface:'酢'})[0].automatic,false);
+assert.equal(A5Devoicing.analyze('すきです。',{surface:'好きです。',kind:'sentence'}).at(-1).automatic,true);
+assert.deepEqual(A5RomajiCore.alignText('すき です。','suki desu。').map(g=>g.text).join(''),'suki desu。');
+for(const d of [0,1,2])assert(A5Phonology.path('すき',d,'curve').startsWith('M 0 '));assert(A5Phonology.pitchPoints('すき',1).at(-1)[0]===100);
+console.log('All 16 specified expressions, exact rates, actual editor callbacks (mock DOM), warnings, manual persistence, reading changes, adjacent overrides, phrase alignment and full-width curve passed.');

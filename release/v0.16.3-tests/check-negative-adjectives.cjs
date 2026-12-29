@@ -1,0 +1,8 @@
+const fs=require('fs'),vm=require('vm'),z=require('zlib'),assert=require('node:assert/strict');global.window=global;
+for(const f of ['a5-romaji-core.js','a5-morphology.js','a5-reading.js','a5-phonology.js'])vm.runInThisContext(fs.readFileSync('dist/'+f,'utf8'));
+const d=JSON.parse(z.gunzipSync(fs.readFileSync('dist/a5-morph-lexicon.json.gz'))),m=z.gunzipSync(fs.readFileSync('dist/a5-morph-matrix.bin.gz'));A5Morph.init(d,new Int16Array(m.buffer,m.byteOffset,m.length/2));
+A5Reading.init(...['a5-reading-data.json','a5-pronunciations.json','a5-accent.json','a5-pos.json','a5-inflection-accent.json'].map(x=>JSON.parse(fs.readFileSync('dist/'+x))),JSON.parse(z.gunzipSync(fs.readFileSync('dist/a5-unidic-lexical.json.gz'))));
+const expected={'高くない':[1,4],'赤くない':[4],'大きくない':[1,5],'静かじゃない':[1,5],'便利ではない':[1,6],'高くありません':[1,7],'赤くありません':[7],'よくない':[1,3],'高くなかった':[1,4],'高くないです':[1,4],'静かじゃなかったです':[1,5],'静かではありませんでした':[1,9]};
+for(const s of ['高くない','赤くない','大きくない','静かじゃない','便利ではない','高くありません','赤くありません','よくない','高くなかった','高くないです','静かじゃなかったです','静かではありませんでした','食べない']){
+ const c=A5Reading.convert(s),r=c.reading,p=A5Reading.partsOfSpeech(s,r),k=A5Reading.classifyItem(s,r),a=A5Reading.accents(s,r,k.kind,p.values.length===1?p.values[0]:'');if(expected[s]){assert.deepEqual(A5Phonology.nuclei(r,a.phrases,0),expected[s],s);assert(A5Phonology.validPhrases(r,a.phrases),s);assert(A5Phonology.path(r,a.phrases,'straight').startsWith('M '));assert(A5Phonology.path(r,a.phrases,'curve').includes('L '));}else{assert.equal(a.phrases,undefined);assert.deepEqual(a.values,[2]);} console.log(s,r,p.values,k.kind,JSON.stringify(a));
+}
