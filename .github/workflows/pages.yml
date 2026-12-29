@@ -52,6 +52,12 @@ jobs:
           test -s _site/a5-morph-matrix.bin.gz
           test -s _site/manifest.webmanifest
           test -s _site/icons/apple-touch-icon.png
+          mkdir -p _check
+          cp -a _site/. _check/
+          rm -rf _check/preview
+          cp -a release/v0.15.8/. _check/
+          (cd _check && sha256sum --check --strict ../release/v0.15.8.sha256)
+          mv _check _site/check-v0158
           touch _site/.nojekyll
 
       - name: Upload Pages artifact
