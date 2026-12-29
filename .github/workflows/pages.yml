@@ -70,6 +70,9 @@ jobs:
           cp -a _site/check-v0161 _site/check-v0162
           cp -a release/v0.16.2/. _site/check-v0162/
           (cd _site/check-v0162 && sha256sum --check --strict ../../release/v0.16.2.sha256)
+          cp -a _site/check-v0162 _site/check-v0163
+          cp -a release/v0.16.3/. _site/check-v0163/
+          (cd _site/check-v0163 && sha256sum --check --strict ../../release/v0.16.3.sha256)
           touch _site/.nojekyll
 
       - name: Upload Pages artifact
