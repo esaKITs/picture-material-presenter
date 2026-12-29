@@ -85,6 +85,12 @@ jobs:
           (cd _site/check-v0166 && sha256sum --check --strict ../../release/v0.16.6.sha256)
           node tests/pitch-v0165-regression.cjs _site/check-v0166
           node tests/demo-v0166-regression.cjs _site/check-v0166
+          cp -a _site/check-v0166 _site/check-v0167
+          cp -a release/v0.16.7/. _site/check-v0167/
+          (cd _site/check-v0167 && sha256sum --check --strict ../../release/v0.16.7.sha256)
+          node tests/pitch-v0165-regression.cjs _site/check-v0167
+          node tests/demo-v0166-regression.cjs _site/check-v0167
+          node tests/pitch-v0167-reference.cjs _site/check-v0167 _site/check-v0166
           touch _site/.nojekyll
 
       - name: Upload Pages artifact
