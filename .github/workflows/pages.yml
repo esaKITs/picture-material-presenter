@@ -104,6 +104,10 @@ jobs:
           cp -a release/v0.17.0/. _site/check-v0170/
           (cd _site/check-v0170 && sha256sum --check --strict ../../release/v0.17.0.sha256)
           node tests/pitch-v0170-manual-sentence.cjs _site/check-v0169 _site/check-v0170
+          cp -a _site/check-v0170 _site/check-v0171
+          cp -a release/v0.17.1/. _site/check-v0171/
+          (cd _site/check-v0171 && sha256sum --check --strict ../../release/v0.17.1.sha256)
+          node tests/pitch-v0171-multi-label.cjs _site/check-v0170 _site/check-v0171
           touch _site/.nojekyll
 
       - name: Upload Pages artifact

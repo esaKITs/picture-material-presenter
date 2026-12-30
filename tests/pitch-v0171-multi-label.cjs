@@ -1,0 +1,12 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const old=process.argv[2],dir=process.argv[3],html=fs.readFileSync(dir+'/index.html','utf8');
+for(const f of ['a5-phonology.js','a5-vocab-editor.js'])assert.equal(fs.readFileSync(dir+'/'+f,'utf8'),fs.readFileSync(old+'/'+f,'utf8'));
+const c=vm.createContext({window:{}});vm.runInContext(fs.readFileSync(dir+'/a5-phonology.js','utf8'),c);c.A5Phonology=c.window.A5Phonology;
+vm.runInContext(html.slice(html.indexOf('function manualSentenceAccent('),html.indexOf('function inlinePredicatePatternHtml(')),c);
+const reading='たかくなります。',phrases=[{start:1,end:3,drop:2},{start:4,end:7,drop:3}];
+c.accentVariantForDisplayedForm=()=>({phrases,drop:6,pattern:''});
+const card={answer:{kana:reading,accentReading:reading,accentSource:'教師指定',accentDrop:'6',accentPhrases:phrases,materialKind:'sentence'}};
+assert.equal(c.predicatePatternLabel(card,'','both'),'2・6 / −6・−2');
+assert.equal(c.predicatePatternLabel(card,'','front'),'2・6');
+assert.equal(c.predicatePatternLabel(card,'','back'),'−6・−2');
+console.log('PASS: multi-nucleus front/back formatting.');
