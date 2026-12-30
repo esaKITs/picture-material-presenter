@@ -1,0 +1,31 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+const [base,target]=process.argv.slice(2),html=fs.readFileSync(path.join(target,'index.html'),'utf8'),editor=fs.readFileSync(path.join(target,'a5-vocab-editor.js'),'utf8');
+for(const name of ['a5-reading.js','a5-morphology.js','a5-input-reading.js','a5-phonology.js'])assert.equal(fs.readFileSync(path.join(base,name),'utf8'),fs.readFileSync(path.join(target,name),'utf8'),name+' unchanged');
+const start=editor.indexOf("body.addEventListener('click',e=>{const move="),end=editor.indexOf("\n",start),handler=editor.slice(start,end);
+assert.ok(start>=0);
+let click,draws=0,confirmations=[],yes=true;const ctx={rows:[{surface:'机',_existing:{id:'M:1'}}],chosen:0,mediaMode:false,editSession:{},body:{addEventListener:(event,cb)=>{click=cb}},confirm:s=>{confirmations.push(s);return yes},draw:()=>{draws++},q:()=>({checked:false}),focus:()=>{}};ctx.add=()=>ctx.rows.push({surface:''});vm.createContext(ctx);vm.runInContext(handler,ctx);
+const remove=i=>click({target:{closest:s=>s==='[data-remove]'?{dataset:{remove:String(i)}}:null}});
+yes=false;remove(0);assert.equal(ctx.rows[0].surface,'机');assert.equal(draws,0);assert.equal(confirmations.length,1);
+yes=true;remove(0);assert.equal(ctx.rows.length,1);assert.equal(ctx.rows[0].surface,'');assert.equal(draws,1);assert.equal(confirmations.length,2);
+ctx.editSession=null;ctx.rows=[{surface:'奈良'}];remove(0);assert.equal(ctx.rows[0].surface,'');assert.equal(confirmations.length,2);
+ctx.rows=[{surface:'机'},{surface:'靴'}];remove(0);assert.equal(ctx.rows[0].surface,'靴');assert.equal(ctx.rows.length,1);
+ctx.mediaMode=true;ctx.rows=[{surface:'机'}];remove(0);assert.equal(ctx.rows[0].surface,'机');
+assert.match(editor,/if\(!input.length&&!config.structural\)return/);assert.match(editor,/if\(!rows.length\)add\(\);rows.forEach\(calc\);syncLessonFields/);
+console.log('PASS: last saved row cancellation and deletion, one blank input, new entry, multiple rows, image/PDF unchanged');
+const journal=new Map(),db=new Map();let seq=0;
+const data={structuredClone,Blob,JSON,Map,Set,Promise,console,localStorage:{setItem:(k,v)=>journal.set(k,v)},safeStorage:{getItem:k=>journal.get(k),setItem:(k,v)=>journal.set(k,v)},materials:[],cards:[],currentMaterialIds:['M'],learnerMode:false,DEMO_NAME:'demo',getDemoImage:()=>null,makeId:()=>String(++seq),dbPut:async m=>{db.set(m.id,structuredClone(m));return true}};
+vm.createContext(data);vm.runInContext(html.slice(html.indexOf("const EDIT_JOURNAL="),html.indexOf("function openCurrentMaterialEditor()")),data);
+const a=html.indexOf('function editableEmptyMaterial()');vm.runInContext(html.slice(a,html.indexOf('\n',a)),data);
+const run=code=>vm.runInContext(code,data);
+(async()=>{
+ await run(`(async()=>{const m={id:'M',kind:'vocabSet',name:'test',items:[{editId:'M:1',answer:{kanji:'机',kana:'つくえ'}}],pageCount:1};materials.push(m);return saveMaterialPatches(new Map([[m,{items:[],answers:{}}]]))})()`);
+ assert.equal(db.get('M').items.length,0);assert.equal(db.get('M').pageCount,0);assert.equal(run('editableEmptyMaterial().id'),'M');
+ const saved=structuredClone(db.get('M'));data.materials=[saved];
+ assert.equal(run('editableEmptyMaterial().id'),'M');
+ await run(`saveMaterialPatches(new Map([[materials[0],{items:[{id:'new',answer:{kanji:'奈良',kana:'なら',cardCode:'001-N'}}],answers:{}}]]))`);
+ assert.equal(db.get('M').items[0].answer.kana,'なら');assert.equal(db.get('M').pageCount,1);assert.equal(run('editableEmptyMaterial()'),null);
+ assert.match(html,/if\(editableEmptyMaterial\(\)\)\{openCurrentMaterialEditor\(\);return;\}/);
+ assert.match(html,/const c=current\(\),empty=editableEmptyMaterial\(\)/);
+ assert.match(html,/m.pageCount\?\?'\?'/);
+ console.log('PASS: empty material saved under same ID, reopened, and refilled; zero-card count; unchanged language processing');
+})().catch(e=>{console.error(e);process.exit(1)})
