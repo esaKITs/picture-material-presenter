@@ -91,6 +91,11 @@ jobs:
           node tests/pitch-v0165-regression.cjs _site/check-v0167
           node tests/demo-v0166-regression.cjs _site/check-v0167
           node tests/pitch-v0167-reference.cjs _site/check-v0167 _site/check-v0166
+          # Resume from v0.16.2; do not inherit later experimental F0 algorithms.
+          cp -a _site/check-v0162 _site/check-v0168
+          cp -a release/v0.16.8/. _site/check-v0168/
+          (cd _site/check-v0168 && sha256sum --check --strict ../../release/v0.16.8.sha256)
+          node tests/pitch-v0168-width-only.cjs _site/check-v0162 _site/check-v0168
           touch _site/.nojekyll
 
       - name: Upload Pages artifact
