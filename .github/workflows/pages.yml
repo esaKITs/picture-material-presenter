@@ -96,6 +96,10 @@ jobs:
           cp -a release/v0.16.8/. _site/check-v0168/
           (cd _site/check-v0168 && sha256sum --check --strict ../../release/v0.16.8.sha256)
           node tests/pitch-v0168-width-only.cjs _site/check-v0162 _site/check-v0168
+          cp -a _site/check-v0168 _site/check-v0169
+          cp -a release/v0.16.9/. _site/check-v0169/
+          (cd _site/check-v0169 && sha256sum --check --strict ../../release/v0.16.9.sha256)
+          node tests/pitch-v0169-second-peak.cjs _site/check-v0168 _site/check-v0169
           touch _site/.nojekyll
 
       - name: Upload Pages artifact
