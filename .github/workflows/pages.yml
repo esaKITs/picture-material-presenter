@@ -161,6 +161,12 @@ jobs:
           (cd _site/check-v01713 && sha256sum --check --strict ../../release/v0.17.13.sha256)
           node tests/edit-v0178-roundtrip.cjs _site/check-v01712 _site/check-v01713
           node tests/reading-ui-v01713.cjs _site/check-v01712 _site/check-v01713
+          cp -a _site/check-v01713 _site/check-v01714
+          cp -a release/v0.17.14/. _site/check-v01714/
+          (cd _site/check-v01714 && sha256sum --check --strict ../../release/v0.17.14.sha256)
+          node tests/edit-v0178-roundtrip.cjs _site/check-v01713 _site/check-v01714
+          node tests/reading-ui-v01713.cjs _site/check-v01713 _site/check-v01714
+          node tests/predicates-v01714.cjs _site/check-v01714
           touch _site/.nojekyll
 
       - name: Upload Pages artifact
