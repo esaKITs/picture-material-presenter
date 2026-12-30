@@ -1,0 +1,73 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const http = require('node:http');
+const {chromium} = require('playwright');
+const root = path.resolve(process.argv[2]);
+const mime = {'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.gz':'application/gzip','.webmanifest':'application/manifest+json','.png':'image/png','.svg':'image/svg+xml'};
+const server = http.createServer((req,res)=>{
+ const file=path.resolve(root,'.'+decodeURIComponent(new URL(req.url,'http://localhost').pathname));
+ const target=fs.existsSync(file)&&fs.statSync(file).isDirectory()?path.join(file,'index.html'):file;
+ if(!target.startsWith(root+path.sep)||!fs.existsSync(target)||!fs.statSync(target).isFile()){res.writeHead(404);res.end();return}
+ res.writeHead(200,{'Content-Type':mime[path.extname(target)]||'application/octet-stream'});
+ fs.createReadStream(target).pipe(res);
+});
+(async()=>{
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));
+ let browser;
+ try{
+  const launch={headless:true,args:['--no-sandbox']};
+  if(process.env.A5_CHROME)launch.executablePath=process.env.A5_CHROME;
+  browser=await chromium.launch(launch);
+  for(const viewport of [{width:393,height:852},{width:1280,height:900}]){
+   const context=await browser.newContext({viewport});
+   const page=await context.newPage();
+   page.setDefaultTimeout(20000);
+   const errors=[];page.on('pageerror',e=>errors.push(e.message));
+   await page.goto('http://127.0.0.1:'+server.address().port+'/',{waitUntil:'domcontentloaded'});
+   await page.locator('#startVocabDirectBtn').click();
+   const dialog=page.locator('#a5VocabDialog');
+   await page.waitForFunction(()=>document.getElementById('a5veStatus')?.textContent==='辞書準備済み',undefined,{timeout:90000});
+   const row=dialog.locator('tbody tr').first(), surface=row.locator('input[data-field=surface]');
+   const formText=()=>row.locator('.a5ve-form-text').allTextContents();
+   async function enter(word,pos){
+    await surface.fill(word);
+    await surface.press('Tab');
+    const select=row.locator('select[data-field=pos]');
+    if(await select.count() && await select.inputValue()!==pos)await select.selectOption(pos);
+   }
+   await enter('きる','動詞');
+   const candidate=row.locator('select[data-field=conjugation]');
+   await candidate.waitFor();
+   assert.equal(await candidate.locator('option').count(),3);
+   await candidate.selectOption('切る|きる');
+   let forms=await formText();assert.ok(forms.includes('きって')&&forms.includes('きります')&&!forms.includes('きて'),forms.join(','));
+   assert.equal(await row.locator('[data-field=group]').inputValue(),'I');
+   await candidate.selectOption('着る|きる');
+   forms=await formText();assert.ok(forms.includes('きて')&&forms.includes('きます')&&!forms.includes('きって'),forms.join(','));
+   assert.equal(await row.locator('[data-field=group]').inputValue(),'II');
+   await enter('する','動詞');assert.equal(await row.locator('[data-field=group]').inputValue(),'III');
+   assert.equal(await row.locator('[data-field=predType]').inputValue(),'無核型');
+   await enter('良い','形容詞');
+   await row.locator('input[data-field=reading]').fill('よい');
+   await row.locator('input[data-field=reading]').press('Tab');
+   forms=await formText();assert.ok(forms.includes('良くて')&&forms.includes('良くない')&&forms.includes('良かった'),forms.join(','));
+   await enter('高い','形容詞');
+   const negative=row.locator('.a5ve-form').filter({has:page.getByText('高くない',{exact:true})});
+   assert.equal(await negative.count(),1);
+   assert.ok(await negative.locator('svg path').count()>0,'高くない pitch curve');
+   await enter('おいしい','形容詞');
+   const delicious=row.locator('.a5ve-form').filter({has:page.getByText('おいしくない',{exact:true})});
+   assert.equal(await delicious.count(),1);
+   assert.equal(await delicious.locator('svg path').count(),0);
+   assert.ok((await delicious.innerText()).includes('要確認'));
+   await row.locator('[data-field=predType]').selectOption('有核型');
+   assert.ok(await delicious.locator('svg path').count()>0);
+   await row.locator('[data-field=predType]').selectOption('無核型');
+   assert.ok(await delicious.locator('svg path').count()>0);
+   assert.deepEqual(errors,[],'Unexpected JS errors');
+   console.log('PASS browser editor at '+viewport.width+'×'+viewport.height+': dictionary loads; kana homophone selection; verb group; 良い reading; adjective pitch curve; ambiguous accent selection');
+   await context.close();
+  }
+ }finally{await browser?.close();server.close()}
+})().catch(e=>{console.error(e);server.close();process.exitCode=1});
