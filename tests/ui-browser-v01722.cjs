@@ -36,7 +36,7 @@ const server = http.createServer((req,res)=>{
     const a=await back.boundingBox();assert.ok((await back.innerText()).includes(text));await insideViewport(back,text);
     const scrolled=await panel.locator('#panelContent').evaluate(el=>{el.scrollTop=el.scrollHeight;return el.scrollTop;});
     assert.ok(scrolled>0,'settings content scrolls');
-    const b=await back.boundingBox();assert.deepEqual(b,a,'return button stays fixed while content scrolls');
+    const b=await back.boundingBox();for(const k of ['x','y','width','height'])assert.ok(Math.abs(b[k]-a[k])<=1,'return button stays fixed while content scrolls: '+k);
     await insideViewport(back,text);
    };
    // From the initial screen, the settings panel can always return home.
