@@ -252,9 +252,19 @@ jobs:
           node tests/auxiliaries-v01719.cjs _site/check-v01724
           node tests/compounds-v01720.cjs _site/check-v01724
           node tests/sentences-v01721.cjs _site/check-v01720 _site/check-v01724
+          cp -a _site/check-v01724 _site/check-v01725
+          cp -a release/v0.17.25/. _site/check-v01725/
+          (cd _site/check-v01725 && sha256sum --check --strict ../../release/v0.17.25.sha256)
+          node tests/edit-v0178-roundtrip.cjs _site/check-v01724 _site/check-v01725
+          node tests/reading-ui-v01713.cjs _site/check-v01724 _site/check-v01725
+          node tests/predicates-v01714.cjs _site/check-v01725
+          node tests/predicates-v01718.cjs _site/check-v01725
+          node tests/auxiliaries-v01719.cjs _site/check-v01725
+          node tests/compounds-v01720.cjs _site/check-v01725
+          node tests/sentences-v01721.cjs _site/check-v01720 _site/check-v01725
           touch _site/.nojekyll
 
-      - name: Test the v0.17.24 editor, materials and autosave in Chromium
+      - name: Test the v0.17.25 editor, materials, autosave and learner distribution in Chromium
         shell: bash
         run: |
           set -euo pipefail
@@ -265,10 +275,11 @@ jobs:
           else
             "$RUNNER_TEMP/a5-browser-test/node_modules/.bin/playwright" install chromium
           fi
-          node tests/predicates-browser-v01721.cjs _site/check-v01724
-          node tests/ui-browser-v01722.cjs _site/check-v01724
-          node tests/material-ui-v01723.cjs _site/check-v01724
-          node tests/autosave-browser-v01724.cjs _site/check-v01724
+          node tests/predicates-browser-v01721.cjs _site/check-v01725
+          node tests/ui-browser-v01722.cjs _site/check-v01725
+          node tests/material-ui-v01723.cjs _site/check-v01725
+          node tests/autosave-browser-v01724.cjs _site/check-v01725
+          node tests/learner-browser-v01725.cjs _site/check-v01725
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
