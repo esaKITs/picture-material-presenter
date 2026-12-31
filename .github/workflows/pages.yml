@@ -292,9 +292,19 @@ jobs:
           node tests/auxiliaries-v01719.cjs _site/check-v01728
           node tests/compounds-v01720.cjs _site/check-v01728
           node tests/sentences-v01721.cjs _site/check-v01720 _site/check-v01728
+          cp -a _site/check-v01728 _site/check-v01729
+          cp -a release/v0.17.29/. _site/check-v01729/
+          (cd _site/check-v01729 && sha256sum --check --strict ../../release/v0.17.29.sha256)
+          node tests/edit-v0178-roundtrip.cjs _site/check-v01728 _site/check-v01729
+          node tests/reading-ui-v01713.cjs _site/check-v01728 _site/check-v01729
+          node tests/predicates-v01714.cjs _site/check-v01729
+          node tests/predicates-v01718.cjs _site/check-v01729
+          node tests/auxiliaries-v01719.cjs _site/check-v01729
+          node tests/compounds-v01720.cjs _site/check-v01729
+          node tests/sentences-v01721.cjs _site/check-v01720 _site/check-v01729
           touch _site/.nojekyll
 
-      - name: Test the v0.17.28 quiz, print, PowerPoint, learner UI, editor, materials and autosave in Chromium
+      - name: Test the v0.17.29 home navigation, quiz, print, PowerPoint, learner UI, editor, materials and autosave in Chromium
         shell: bash
         run: |
           set -euo pipefail
@@ -305,12 +315,13 @@ jobs:
           else
             "$RUNNER_TEMP/a5-browser-test/node_modules/.bin/playwright" install chromium
           fi
-          node tests/output-browser-v01728.cjs _site/check-v01728
-          node tests/learner-browser-v01727.cjs _site/check-v01728
-          node tests/predicates-browser-v01721.cjs _site/check-v01728
-          node tests/ui-browser-v01722.cjs _site/check-v01728
-          node tests/material-ui-v01723.cjs _site/check-v01728
-          node tests/autosave-browser-v01724.cjs _site/check-v01728
+          node tests/home-browser-v01729.cjs _site/check-v01729
+          node tests/output-browser-v01728.cjs _site/check-v01729
+          node tests/learner-browser-v01727.cjs _site/check-v01729
+          node tests/predicates-browser-v01721.cjs _site/check-v01729
+          node tests/ui-browser-v01722.cjs _site/check-v01729
+          node tests/material-ui-v01723.cjs _site/check-v01729
+          node tests/autosave-browser-v01724.cjs _site/check-v01729
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
