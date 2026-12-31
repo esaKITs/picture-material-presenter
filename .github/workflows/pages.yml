@@ -181,9 +181,16 @@ jobs:
           node tests/reading-ui-v01713.cjs _site/check-v01715 _site/check-v01716
           node tests/predicates-v01714.cjs _site/check-v01716
           node tests/predicates-v01716.cjs _site/check-v01716
+          cp -a _site/check-v01716 _site/check-v01717
+          cp -a release/v0.17.17/. _site/check-v01717/
+          (cd _site/check-v01717 && sha256sum --check --strict ../../release/v0.17.17.sha256)
+          node tests/edit-v0178-roundtrip.cjs _site/check-v01716 _site/check-v01717
+          node tests/reading-ui-v01713.cjs _site/check-v01716 _site/check-v01717
+          node tests/predicates-v01714.cjs _site/check-v01717
+          node tests/predicates-v01717.cjs _site/check-v01717
           touch _site/.nojekyll
 
-      - name: Test the v0.17.16 editor in Chromium (mobile and desktop)
+      - name: Test the v0.17.17 editor in Chromium (mobile and desktop)
         shell: bash
         run: |
           set -euo pipefail
@@ -194,7 +201,7 @@ jobs:
           else
             "$RUNNER_TEMP/a5-browser-test/node_modules/.bin/playwright" install chromium
           fi
-          node tests/predicates-browser-v01716.cjs _site/check-v01716
+          node tests/predicates-browser-v01717.cjs _site/check-v01717
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
