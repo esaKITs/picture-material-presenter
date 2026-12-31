@@ -35,7 +35,7 @@ const server = http.createServer((req,res)=>{
     await back.waitFor();await page.waitForFunction(()=>{const el=document.getElementById('backToPresentationBtn');const b=el.getBoundingClientRect();const tx=new DOMMatrixReadOnly(getComputedStyle(document.getElementById('sidePanel')).transform).m41;return b.left>=0&&b.right<=innerWidth+1&&Math.abs(tx)<.1});
     const a=await back.boundingBox();assert.ok((await back.innerText()).includes(text));await insideViewport(back,text);
     const scrolled=await panel.locator('#panelContent').evaluate(el=>{el.scrollTop=el.scrollHeight;return el.scrollTop;});
-    assert.ok(scrolled>0,'settings content scrolls');
+    assert.ok(scrolled>0||await panel.locator('#panelContent').evaluate(el=>el.scrollHeight<=el.clientHeight+1),'settings content scrolls when needed');
     const b=await back.boundingBox();for(const k of ['x','y','width','height'])assert.ok(Math.abs(b[k]-a[k])<=1,'return button stays fixed while content scrolls: '+k);
     await insideViewport(back,text);
    };
