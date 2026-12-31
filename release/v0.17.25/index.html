@@ -1186,6 +1186,7 @@ let idx=0;
 let answerVisible=false;
 let accentVisible=false;
 let learnerMode=false;
+let learnerExportBusy=false;
 let drawingMode=false;
 let csvMap=new Map();
 let currentRenderToken=0;
@@ -2175,7 +2176,6 @@ function learnerCardSnapshot(c){
 function learnerDisplaySnapshot(){
  return {mode:$('setAnswerMode').value||$('answerMode').value,tone:$('imageTone').value,accentMode:$('accentAutoMode').value,curveColor:$('accentCurveColor').value,nucleusColor:$('accentNucleusColor').value,devoiceColor:$('devoiceMarkColor').value,highlightColor:$('highlightColor').value,lineWeight:$('pitchLineWeight').value,lineOpacity:$('pitchLineOpacity').value,fontColor:$('fontColor').value,fontSize:$('fontSize').value,fontWeight:$('fontWeight').value,background:$('answerBgStyle').value};
 }
-let learnerExportBusy=false;
 function updateLearnerExportControls(){
  const has=!!order.length,allowed=has&&!learnerExportBusy&&$('rightsConfirm').checked;
  $('learnerExportCount').textContent=has?'現在表示中の'+order.length+'枚（現在の順番・絞り込み）を配布します。':'配布する教材を開いてください。';
