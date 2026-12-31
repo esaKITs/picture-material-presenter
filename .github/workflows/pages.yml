@@ -222,9 +222,19 @@ jobs:
           node tests/predicates-v01718.cjs _site/check-v01721
           node tests/auxiliaries-v01719.cjs _site/check-v01721
           node tests/compounds-v01720.cjs _site/check-v01721
+          cp -a _site/check-v01721 _site/check-v01722
+          cp -a release/v0.17.22/. _site/check-v01722/
+          (cd _site/check-v01722 && sha256sum --check --strict ../../release/v0.17.22.sha256)
+          node tests/edit-v0178-roundtrip.cjs _site/check-v01721 _site/check-v01722
+          node tests/reading-ui-v01713.cjs _site/check-v01721 _site/check-v01722
+          node tests/predicates-v01714.cjs _site/check-v01722
+          node tests/predicates-v01718.cjs _site/check-v01722
+          node tests/auxiliaries-v01719.cjs _site/check-v01722
+          node tests/compounds-v01720.cjs _site/check-v01722
+          node tests/sentences-v01721.cjs _site/check-v01720 _site/check-v01722
           touch _site/.nojekyll
 
-      - name: Test the v0.17.21 editor in Chromium (mobile and desktop)
+      - name: Test the v0.17.22 editor in Chromium (mobile and desktop)
         shell: bash
         run: |
           set -euo pipefail
@@ -235,7 +245,8 @@ jobs:
           else
             "$RUNNER_TEMP/a5-browser-test/node_modules/.bin/playwright" install chromium
           fi
-          node tests/predicates-browser-v01721.cjs _site/check-v01721
+          node tests/predicates-browser-v01721.cjs _site/check-v01722
+          node tests/ui-browser-v01722.cjs _site/check-v01722
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
