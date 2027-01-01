@@ -6,7 +6,7 @@
 
 [**Open Picture Material Presenter**](https://esakits.github.io/picture-material-presenter/) · [Japanese documentation](README.ja.md) · [esaKITs tools](https://esakits.github.io/)
 
-Current public version: **v0.17.34** (1 January 2027).
+Current public version: **v0.17.41** (2 January 2027).
 
 Picture Material Presenter helps Japanese language teachers turn existing picture cards, illustrations, PDFs and vocabulary lists into interactive classroom materials. Instead of preparing separate PowerPoint slides for every combination of picture, answer, conjugation and pronunciation information, teachers can reuse a single set of materials and control what is displayed during a lesson.
 
@@ -25,15 +25,15 @@ It is designed for vocabulary introduction and retrieval practice, verb and adje
 | Assist image preparation | Copy image-generation prompts for the current card or the vocabulary set to use with a separate image-generation tool. The presenter itself does not generate illustrations. |
 | Select PDF materials | Extract text-based tags from a specified page region, preview the extraction and filter cards by tag (V, A, N, E or untagged). |
 | Support learner review | Use learner mode; export learner materials and instructions in Japanese and English after confirming the necessary distribution rights. |
-| Prepare quizzes and slides | Create printable A4 picture-based quizzes with answer spaces, configurable question count, part-of-speech selection, ordering and a score field; export PowerPoint files. |
+| Prepare quizzes and slides | Create printable A4 or Google Forms picture-based quizzes, choose individual cards and accepted answer representations, and export editable PowerPoint files. |
 
 ## Quick start
 
 1. Open the [public application](https://esakits.github.io/picture-material-presenter/).
 2. Select **提示テキストを入力** (Enter presentation text), **リストを読み込む** (Import a list), or **画像・PDFを開く** (Open images/PDF). Select **教材を開く** to open saved materials, or **サンプルを見る** to view the example set.
-3. Open **表示設定** (Display settings). Choose the answer format, forms and phonetic information, and adjust the visual presentation.
+3. Open **表示** (Display). Choose the answer format, forms and phonetic information, and adjust the visual presentation.
 4. Present the picture first, then reveal the answer, change the displayed form if needed, and continue to the next card. Use the arrow buttons or keyboard shortcuts; Space/Enter reveals the answer and advances.
-5. Select **教材ファイルを書き出す** to export a teacher material file (JSON) for reuse or backup. Use **学習者に配る** (Distribute to learners) or **小テストを作る** (Create a quiz) when needed.
+5. Under **ファイル** (File), select **自分用に保存** (Save for yourself) to back up a teacher material file. Under **配布・出力** (Distribute/export), choose **学習者に配る**, **教師に配る**, **小テストを作る**, or **PowerPointに書き出す**.
 
 The built-in sample contains ten example cards. Automated browser tests cover classroom workflows, dictionary lookup, phonetic markings, legacy teacher files, import/export and persistence. Chromium desktop/mobile viewports and iPhone/iPad-sized WebKit profiles were tested; these are not physical-device tests.
 
@@ -58,7 +58,8 @@ The following repository files provide examples of the answer and lexical data s
 - Use a modern browser. Full-screen operation, file selection, local font access and printing may vary by browser/device. An Internet connection may be needed, including for PDF.js or other externally loaded resources.
 - Imported teaching materials are handled within the browser. The presenter does not itself provide a service that uploads those materials to a server.
 - Save important teacher material files separately; browser storage should not be treated as the only backup. Exported teacher files contain the display images and teaching data; an original PDF is not embedded. Older builds may not read the fallback WebKit storage encoding, so export a teacher file before reverting to an earlier build.
-- Learner exports require the teacher to confirm the rights to distribute the included material. The export is intended to use reduced-resolution display images rather than original PDFs/images; it is not a guarantee against copying.
+- Learner distribution uses reduced-resolution images, with optional attribution; teacher distribution also offers an original-quality option for material the teacher is entitled to share. Reduced-image packaging and canvas display discourage straightforward image extraction, but cannot prevent copying or screenshots. Confirm distribution rights before sharing.
+- Google Forms export generates a Google Apps Script for the teacher to run in their own Google account. It supports multiple accepted answer representations and automatic grading; A-5 does not directly connect to Google accounts. Script logic was tested with simulated Google services, not an actual Google account submission.
 
 ## About the project
 
@@ -70,7 +71,7 @@ The application is intended to reduce repetitive preparation and support flexibl
 
 Suggested software citation for the currently published version:
 
-> Esaki, T. (2027). *Picture Material Presenter by esaKITs* (Version 0.17.34) [Web application]. https://esakits.github.io/picture-material-presenter/
+> Esaki, T. (2027). *Picture Material Presenter by esaKITs* (Version 0.17.41) [Web application]. https://esakits.github.io/picture-material-presenter/
 
 See [CITATION.cff](CITATION.cff) and [CHANGELOG.md](CHANGELOG.md).
 

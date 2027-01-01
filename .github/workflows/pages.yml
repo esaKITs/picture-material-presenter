@@ -29,18 +29,17 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          # Exact deployed baseline. Only this preview's source and test files may differ.
+          # Exact deployed baseline. Only release documentation and the deployment workflow may differ.
           # A change anywhere else forces the complete archive regression suite.
-          git fetch --no-tags --depth=1 origin 3b16df91a78708b4f7e3f17705fd3c50ed52c61f
-          if git diff --quiet 3b16df91a78708b4f7e3f17705fd3c50ed52c61f HEAD -- . \
-            ':(exclude)release/v0.17.41/**' \
-            ':(exclude)release/v0.17.41.sha256' \
-            ':(exclude)tests/image-protection-v01741.cjs' \
-            ':(exclude)tests/workspace-v01741.cjs' \
-            ':(exclude).github/workflows/qa-v01741.yml' \
+          git fetch --no-tags --depth=1 origin c682d0d6019f6802e01fc907d0575bb328fe1875
+          if git diff --quiet c682d0d6019f6802e01fc907d0575bb328fe1875 HEAD -- . \
+            ':(exclude)README.md' \
+            ':(exclude)README.ja.md' \
+            ':(exclude)CITATION.cff' \
+            ':(exclude)CHANGELOG.md' \
             ':(exclude).github/workflows/pages.yml'; then
             echo "retest=false" >> "$GITHUB_OUTPUT"
-            echo "Archive source and historical tests match the deployed baseline byte-for-byte; all archive checksums still run. New preview is always tested."
+            echo "Archive source and historical tests match the deployed baseline byte-for-byte; all archive checksums still run. The promoted public build is always tested."
           else
             echo "retest=true" >> "$GITHUB_OUTPUT"
           fi
@@ -381,14 +380,14 @@ jobs:
           (cd _site/check-v01741 && sha256sum --check --strict ../../release/v0.17.41.sha256)
           touch _site/.nojekyll
 
-      - name: Promote the exact verified v0.17.34 build to the public root
+      - name: Promote the exact verified v0.17.41 build to the public root
         shell: bash
         run: |
           set -euo pipefail
           mkdir _public
-          cp -a _site/check-v01734/. _public/
-          (cd _public && sha256sum --check --strict ../release/v0.17.34.sha256)
-          diff -qr _site/check-v01734 _public
+          cp -a _site/check-v01741/. _public/
+          (cd _public && sha256sum --check --strict ../release/v0.17.41.sha256)
+          diff -qr _site/check-v01741 _public
           grep -qF '<link rel="canonical" href="https://esakits.github.io/picture-material-presenter/">' _public/index.html
           if grep -Ei '<meta[^>]*robots[^>]*noindex' _public/index.html; then exit 1; fi
           test -s _public/learner.html
@@ -401,7 +400,7 @@ jobs:
           touch _public/.nojekyll
           mv _site _previous_root
           mv _public _site
-          cmp _site/index.html _site/check-v01734/index.html
+          cmp _site/index.html _site/check-v01741/index.html
           node tests/demo-image-v01730.cjs _site
 
       - name: Install browser test dependencies
@@ -415,24 +414,24 @@ jobs:
           else
             "$RUNNER_TEMP/a5-browser-test/node_modules/.bin/playwright" install chromium
           fi
-      - name: Retest public v0.17.34 if archived source changed
+      - name: Retest archived v0.17.34 if archived source changed
         if: steps.archive-check.outputs.retest == 'true'
         shell: bash
         run: |
           set -euo pipefail
           export NODE_PATH="$RUNNER_TEMP/a5-browser-test/node_modules"
           export A5_CHROME="$(command -v google-chrome || true)"
-          node tests/home-browser-v01729.cjs _site
-          node tests/output-browser-v01728.cjs _site
-          node tests/learner-browser-v01727.cjs _site
-          node tests/predicates-browser-v01721.cjs _site
-          node tests/ui-browser-v01722.cjs _site
-          node tests/release-readiness-v01734.cjs _site
-          node tests/autosave-browser-v01724.cjs _site
-          node tests/demo-browser-v01730.cjs _site
-          node tests/sample-devoice-v01732.cjs _site
-          node tests/pdf-tag-v01733.cjs _site
-          node tests/storage-media-v01733.cjs _site
+          node tests/home-browser-v01729.cjs _site/check-v01734
+          node tests/output-browser-v01728.cjs _site/check-v01734
+          node tests/learner-browser-v01727.cjs _site/check-v01734
+          node tests/predicates-browser-v01721.cjs _site/check-v01734
+          node tests/ui-browser-v01722.cjs _site/check-v01734
+          node tests/release-readiness-v01734.cjs _site/check-v01734
+          node tests/autosave-browser-v01724.cjs _site/check-v01734
+          node tests/demo-browser-v01730.cjs _site/check-v01734
+          node tests/sample-devoice-v01732.cjs _site/check-v01734
+          node tests/pdf-tag-v01733.cjs _site/check-v01734
+          node tests/storage-media-v01733.cjs _site/check-v01734
 
       - name: Retest v0.17.35 if archived source changed
         if: steps.archive-check.outputs.retest == 'true'
@@ -447,7 +446,7 @@ jobs:
           node tests/output-browser-v01735.cjs _site/check-v01735
           node tests/release-readiness-v01735.cjs _site/check-v01735
           (cd _site/check-v01735 && sha256sum --check --strict ../../release/v0.17.35.sha256)
-          (cd _site && sha256sum --check --strict ../release/v0.17.34.sha256)
+          (cd _site && sha256sum --check --strict ../release/v0.17.41.sha256)
 
       - name: Retest v0.17.36 if archived source changed
         if: steps.archive-check.outputs.retest == 'true'
@@ -459,7 +458,7 @@ jobs:
           node tests/workspace-v01736.cjs _site/check-v01736 chromium
           node tests/romaji-geometry-v01736.cjs _site/check-v01736 chromium
           (cd _site/check-v01736 && sha256sum --check --strict ../../release/v0.17.36.sha256)
-          (cd _site && sha256sum --check --strict ../release/v0.17.34.sha256)
+          (cd _site && sha256sum --check --strict ../release/v0.17.41.sha256)
 
       - name: Retest v0.17.37 if archived source changed
         if: steps.archive-check.outputs.retest == 'true'
@@ -472,7 +471,7 @@ jobs:
           node tests/workspace-v01737.cjs _site/check-v01737 chromium
           node tests/romaji-geometry-v01736.cjs _site/check-v01737 chromium
           (cd _site/check-v01737 && sha256sum --check --strict ../../release/v0.17.37.sha256)
-          (cd _site && sha256sum --check --strict ../release/v0.17.34.sha256)
+          (cd _site && sha256sum --check --strict ../release/v0.17.41.sha256)
 
       - name: Retest v0.17.38 if archived source changed
         if: steps.archive-check.outputs.retest == 'true'
@@ -486,22 +485,23 @@ jobs:
           node tests/pitch-height-labels-v01737.cjs _site/check-v01738 chromium
           node tests/romaji-geometry-v01736.cjs _site/check-v01738 chromium
           (cd _site/check-v01738 && sha256sum --check --strict ../../release/v0.17.38.sha256)
-          (cd _site && sha256sum --check --strict ../release/v0.17.34.sha256)
+          (cd _site && sha256sum --check --strict ../release/v0.17.41.sha256)
 
-      - name: Verify v0.17.41 protection, editable teacher packages and quiz export
+      - name: Verify public v0.17.41 protection, editable teacher packages and quiz export
         shell: bash
         run: |
           set -euo pipefail
           export NODE_PATH="$RUNNER_TEMP/a5-browser-test/node_modules"
           export A5_CHROME="$(command -v google-chrome || true)"
-          node tests/image-protection-v01741.cjs _site/check-v01741 chromium
-          node tests/google-quiz-v01740.cjs _site/check-v01741
-          node tests/quiz-print-v01740.cjs _site/check-v01741 chromium
-          node tests/workspace-v01741.cjs _site/check-v01741 chromium
-          node tests/pptx-home-v01740.cjs _site/check-v01741 chromium
-          node tests/pitch-height-labels-v01737.cjs _site/check-v01741 chromium
+          node tests/image-protection-v01741.cjs _site chromium
+          node tests/google-quiz-v01740.cjs _site
+          node tests/quiz-print-v01740.cjs _site chromium
+          node tests/workspace-v01741.cjs _site chromium
+          node tests/pptx-home-v01740.cjs _site chromium
+          node tests/pitch-height-labels-v01737.cjs _site chromium
+          node tests/romaji-geometry-v01736.cjs _site chromium
           (cd _site/check-v01741 && sha256sum --check --strict ../../release/v0.17.41.sha256)
-          (cd _site && sha256sum --check --strict ../release/v0.17.34.sha256)
+          (cd _site && sha256sum --check --strict ../release/v0.17.41.sha256)
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
