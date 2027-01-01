@@ -68,15 +68,17 @@ function slide(card,opt,stage,animate){
   if(aligned&&(wantCurve||wantNucleus||a.devoice?.length)){
    const total=arr=>arr.reduce((sum,w)=>sum+w,0);
    const romanWidths=()=>{let prefix='',prev=0;return groups.map(m=>{prefix+=m.text;const measured=romanWidth(prefix,settings,size),width=measured-prev;prev=measured;return Math.max(.01,width)})};
-   let widths=isRoman?romanWidths():groups.map(m=>Math.min(8.9/ms.length,size/72*1.22)*m.span);
-   if(isRoman&&total(widths)>8.9){size=Math.max(5,size*8.9/total(widths));widths=romanWidths()}
+   // Allocate enough room for contracted kana and punctuation within the mora group.
+   let kanaCell=size/72*1.22;
+   let widths=isRoman?romanWidths():groups.map(m=>kanaCell*Math.max(m.span,[...m.text].length));
+   if(total(widths)>8.9){size=Math.max(5,size*8.9/total(widths));kanaCell=size/72*1.22;widths=isRoman?romanWidths():groups.map(m=>kanaCell*Math.max(m.span,[...m.text].length))}
    const scale=Math.min(1,8.9/total(widths));widths=widths.map(w=>w*scale);
    const full=total(widths),left=(10-full)/2,yy=y+(answers.length>1?.19:.6),edges=[];
    let cx=left;
    if(isRoman){const runs=groups.flatMap(m=>romanRuns(m,a.devoice)||[{text:m.text}]);content+=text(next(),display,.4,yy,9.2,rowH*.52,size,{...settings,runs},'ローマ字の答え')}
    groups.forEach((m,j)=>{const w=widths[j];
     if(!isRoman)content+=text(next(),m.text,cx,yy,w,rowH*.52,size,settings,'モーラ '+m.start);
-    if(!isRoman&&a.devoice?.includes(m.start))content+=shape(next(),cx+.025,yy+.045,Math.max(.04,w-.05),Math.min(.73,rowH*.44),'ellipse',null,opt.devoiceColor,1.1,'母音無声化');
+    if(!isRoman&&a.devoice?.includes(m.start))content+=shape(next(),cx+.025,yy+.045,Math.max(.04,Math.min(w,kanaCell*scale)-.05),Math.min(.73,rowH*.44),'ellipse',null,opt.devoiceColor,1.1,'母音無声化');
     for(let k=0;k<m.span;k++)edges.push([cx+w*k/m.span,cx+w*(k+1)/m.span]);cx+=w;
    });
    // Rebase all path control points to the same measured mora boundaries as the text.
