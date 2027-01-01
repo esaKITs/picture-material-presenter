@@ -31,13 +31,13 @@ jobs:
           set -euo pipefail
           # Exact deployed baseline. Only this preview's source and test files may differ.
           # A change anywhere else forces the complete archive regression suite.
-          git fetch --no-tags --depth=1 origin 1057a0e5f7db5f677205e32530ffb6000d5a1c4b
-          if git diff --quiet 1057a0e5f7db5f677205e32530ffb6000d5a1c4b HEAD -- . \
-            ':(exclude)release/v0.17.37/**' \
-            ':(exclude)release/v0.17.37.sha256' \
-            ':(exclude)tests/workspace-v01737.cjs' \
-            ':(exclude)tests/pitch-height-labels-v01737.cjs' \
-            ':(exclude).github/workflows/qa-v01737.yml' \
+          git fetch --no-tags --depth=1 origin 52a7ccaa884728b25fc6d73579163d77c2986059
+          if git diff --quiet 52a7ccaa884728b25fc6d73579163d77c2986059 HEAD -- . \
+            ':(exclude)release/v0.17.38/**' \
+            ':(exclude)release/v0.17.38.sha256' \
+            ':(exclude)tests/workspace-v01738.cjs' \
+            ':(exclude)tests/pptx-home-v01738.cjs' \
+            ':(exclude).github/workflows/qa-v01738.yml' \
             ':(exclude).github/workflows/pages.yml'; then
             echo "retest=false" >> "$GITHUB_OUTPUT"
             echo "Archive source and historical tests match the deployed baseline byte-for-byte; all archive checksums still run. New preview is always tested."
@@ -363,6 +363,10 @@ jobs:
           cp -a _site/check-v01736 _site/check-v01737
           cp -a release/v0.17.37/. _site/check-v01737/
           (cd _site/check-v01737 && sha256sum --check --strict ../../release/v0.17.37.sha256)
+          # Editable PowerPoint output and logo home navigation preview.
+          cp -a _site/check-v01737 _site/check-v01738
+          cp -a release/v0.17.38/. _site/check-v01738/
+          (cd _site/check-v01738 && sha256sum --check --strict ../../release/v0.17.38.sha256)
           touch _site/.nojekyll
 
       - name: Promote the exact verified v0.17.34 build to the public root
@@ -445,7 +449,8 @@ jobs:
           (cd _site/check-v01736 && sha256sum --check --strict ../../release/v0.17.36.sha256)
           (cd _site && sha256sum --check --strict ../release/v0.17.34.sha256)
 
-      - name: Verify v0.17.37 pitch height labels and teaching workspace
+      - name: Retest v0.17.37 if archived source changed
+        if: steps.archive-check.outputs.retest == 'true'
         shell: bash
         run: |
           set -euo pipefail
@@ -455,6 +460,19 @@ jobs:
           node tests/workspace-v01737.cjs _site/check-v01737 chromium
           node tests/romaji-geometry-v01736.cjs _site/check-v01737 chromium
           (cd _site/check-v01737 && sha256sum --check --strict ../../release/v0.17.37.sha256)
+          (cd _site && sha256sum --check --strict ../release/v0.17.34.sha256)
+
+      - name: Verify v0.17.38 PowerPoint export, logo home and pitch editor
+        shell: bash
+        run: |
+          set -euo pipefail
+          export NODE_PATH="$RUNNER_TEMP/a5-browser-test/node_modules"
+          export A5_CHROME="$(command -v google-chrome || true)"
+          node tests/pptx-home-v01738.cjs _site/check-v01738 chromium
+          node tests/workspace-v01738.cjs _site/check-v01738 chromium
+          node tests/pitch-height-labels-v01737.cjs _site/check-v01738 chromium
+          node tests/romaji-geometry-v01736.cjs _site/check-v01738 chromium
+          (cd _site/check-v01738 && sha256sum --check --strict ../../release/v0.17.38.sha256)
           (cd _site && sha256sum --check --strict ../release/v0.17.34.sha256)
 
       - name: Upload Pages artifact
