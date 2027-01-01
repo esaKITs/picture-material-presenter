@@ -7,7 +7,7 @@ const server=http.createServer((req,res)=>{let f=path.resolve(root,'.'+decodeURI
  const launch={headless:true,args:['--no-sandbox']};if(process.env.A5_CHROME)launch.executablePath=process.env.A5_CHROME;browser=await chromium.launch(launch);
  for(const viewport of [{width:393,height:852},{width:1280,height:900}]){
   const ctx=await browser.newContext({viewport,locale:'ja-JP'}),page=await ctx.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(30000);
-  await ctx.addInitScript(()=>localStorage.setItem('epresenter_v02_answers',JSON.stringify({'A102.webp::':{filename:'A102.webp',page:'',cardCode:'A102',kana:'ひくい',kanji:'低い',ruby:'低[ひく]い',accentDrop:'2',devoiceMora:'ひ',pos:'形容詞'}})));
+  await ctx.addInitScript(()=>{if(window.top!==window)return;localStorage.setItem('epresenter_v02_answers',JSON.stringify({'A102.webp::':{filename:'A102.webp',page:'',cardCode:'A102',kana:'ひくい',kanji:'低い',ruby:'低[ひく]い',accentDrop:'2',devoiceMora:'ひ',pos:'形容詞'}}));});
   await page.goto(url,{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>typeof openBetaLesson==='function'&&!document.body.classList.contains('has-material'));
   await page.locator('#startDemoBtn').click();await page.waitForFunction(()=>cards.length===10&&!materialBusy&&!openingMaterialView);
   assert.deepEqual(await page.evaluate(()=>{const c=cards.find(x=>x.tagCode==='A102');return {text:c.answer.kanji,reading:c.answer.kana,drop:c.answer.accentDrop,devoice:c.answer.devoiceIndex,url:c.url}}),{text:'汚い',reading:'きたない',drop:'3',devoice:'1',url:'demo/A102-v01730.webp'});
