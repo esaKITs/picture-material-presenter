@@ -315,6 +315,10 @@ jobs:
           node tests/prompt-v01730.cjs _site/check-v01730
           node tests/demo-image-v01730.cjs _site/check-v01730
           rm -f _site/check-v01730/preview-single-prompt.txt _site/check-v01730/preview-batch-prompt.txt
+          cp -a _site/check-v01730 _site/check-v01732
+          cp -a release/v0.17.32/. _site/check-v01732/
+          (cd _site/check-v01732 && sha256sum --check --strict ../../release/v0.17.32.sha256)
+          node tests/demo-image-v01730.cjs _site/check-v01732
           touch _site/.nojekyll
 
       - name: Test the v0.17.30 home navigation, quiz, print, PowerPoint, learner UI, editor, materials and autosave in Chromium
@@ -336,6 +340,7 @@ jobs:
           node tests/material-ui-v01723.cjs _site/check-v01730
           node tests/autosave-browser-v01724.cjs _site/check-v01730
           node tests/demo-browser-v01730.cjs _site/check-v01730
+          node tests/sample-devoice-v01732.cjs _site/check-v01732
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
