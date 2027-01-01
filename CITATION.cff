@@ -1,10 +1,10 @@
 cff-version: 1.2.0
-message: "If you use A-5 Picture Material Presenter in research or teaching publications, please cite this software."
-title: "esaKITs A-5 絵教材 Presenter (Picture Material Presenter)"
+message: "If you use Picture Material Presenter in research or teaching publications, please cite this software."
+title: "Picture Material Presenter by esaKITs"
 type: software
 authors:
   - family-names: "Esaki"
     given-names: "Tetsuya"
     affiliation: "University of Yamanashi"
-version: "0.14.0"
-date-released: "2026-12-27"
+version: "0.15.7"
+url: "https://esakits.github.io/picture-material-presenter/"
