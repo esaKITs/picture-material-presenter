@@ -1,0 +1,57 @@
+name: Combined PDF and mobile storage QA v0.17.33
+on:
+  push:
+    branches: [qa-v01733]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    name: QA ${{ matrix.profile }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 24
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [chromium, iphone, ipad-portrait, ipad-landscape]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Assemble candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir _qa
+          cat .payload_v011_seo_name/part{00..11} | base64 --decode | gzip --decompress > _qa/index.html
+          for version in 0.15.{2..9} 0.16.{0..2} 0.16.{8..9} 0.17.{0..30} 0.17.32 0.17.33; do
+            cp -a release/v"$version"/. _qa/
+          done
+          cat release/v0.15.2-matrix/part{00,01} > _qa/a5-morph-matrix.bin.gz
+          (cd _qa && sha256sum --check --strict ../release/v0.17.33.sha256)
+          node tests/demo-image-v01730.cjs _qa
+      - name: Install Playwright
+        shell: bash
+        run: |
+          npm install --prefix "$RUNNER_TEMP/a5-qa" --no-save --no-package-lock playwright@1.56.1
+          if [ "${{ matrix.profile }}" != chromium ]; then
+            "$RUNNER_TEMP/a5-qa/node_modules/.bin/playwright" install --with-deps webkit
+          elif ! command -v google-chrome >/dev/null; then
+            "$RUNNER_TEMP/a5-qa/node_modules/.bin/playwright" install --with-deps chromium
+          fi
+      - name: Verify Chromium PDF, media recovery and samples
+        if: matrix.profile == 'chromium'
+        shell: bash
+        run: |
+          set -euo pipefail
+          export NODE_PATH="$RUNNER_TEMP/a5-qa/node_modules"
+          export A5_CHROME="$(command -v google-chrome || true)"
+          node tests/pdf-tag-v01733.cjs _qa
+          node tests/storage-media-v01733.cjs _qa
+          node tests/sample-devoice-v01732.cjs _qa
+      - name: Verify WebKit classroom flows
+        if: matrix.profile != 'chromium'
+        shell: bash
+        env:
+          PROFILE: ${{ matrix.profile }}
+        run: |
+          export NODE_PATH="$RUNNER_TEMP/a5-qa/node_modules"
+          node tests/final-qa-v01733.cjs _qa "$PROFILE"
