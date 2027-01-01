@@ -7,10 +7,10 @@ try{
  const views=profile==='chromium'?[{viewport:{width:1365,height:900}},{viewport:{width:393,height:852}}]:[devices[profile==='iphone-landscape'?'iPhone 13 landscape':'iPhone 13']];
  for(const view of views){
  const ctx=await browser.newContext({...view,locale:'ja-JP'}),p=await ctx.newPage(),errors=[];p.on('pageerror',e=>{errors.push(e.message);console.error('PAGE ERROR',e.message)});p.setDefaultTimeout(30000);
- await p.goto(url,{waitUntil:'domcontentloaded'});await p.locator('#startDemoBtn').click();await p.waitForFunction(()=>cards.length===10&&!openingMaterialView);await p.locator('#a5PresentCurrent').waitFor();
- // Navigate to the actual sample for the user's screenshot.
- if(await p.locator('#a5WorkCardList').isVisible()){await p.locator('#a5WorkCardList').click();await p.locator('#a5CardPicker .a5-work-card').nth(9).click()}else await p.locator('#a5WorkCards .a5-work-card').nth(9).click();
- await p.waitForFunction(()=>current()?.answer?.kanji==='低い');
+ await p.goto(url,{waitUntil:'domcontentloaded'});
+ // Use the user's exact lexical item; the public beta sample has since changed to 汚い.
+ const low={format:'esaKITs-A5-teacher',formatVersion:1,title:'ピッチ曲線の編集',settings:{setAnswerMode:'kana',answerMode:'kana'},cards:[{type:'vocab',filename:'001-A',answer:{materialKind:'word',kanji:'低い',kana:'ひくい',romaji:'hikui',pos:'形容詞',accentSource:'教師指定',accentDrop:'2',accentReading:'ひくい',pitchHeights:{reading:'ひくい',values:[29,2,27]}}}]};
+ await p.locator('#startTeacherOpenBtn').click();await p.locator('#openMaterialFileInput').setInputFiles({name:'low.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(low))});await p.waitForFunction(()=>!materialBusy&&cards.length===1&&current()?.answer?.kanji==='低い');
  await p.locator('#a5WorkEdit').click();await p.locator('#a5VocabDialog[open]').waitFor();await p.locator('#a5veColumnJump').selectOption('5');
  const edit=p.locator('#a5VocabDialog .a5ve-current-row .a5ve-height-entry');await edit.click();
  const d=p.locator('.a5ve-height-dialog[open]'),labels=d.locator('.a5ve-height-labels button'),selector=d.getByLabel('ピッチ曲線の文字表記'),path=d.locator('.a5ve-height-path'),dots=d.locator('.a5ve-height-dot');await d.waitFor();
