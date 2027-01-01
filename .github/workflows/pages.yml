@@ -31,14 +31,13 @@ jobs:
           set -euo pipefail
           # Exact deployed baseline. Only this preview's source and test files may differ.
           # A change anywhere else forces the complete archive regression suite.
-          git fetch --no-tags --depth=1 origin da84293079fe759bd67c51e4903b629bc41ec469
-          if git diff --quiet da84293079fe759bd67c51e4903b629bc41ec469 HEAD -- . \
-            ':(exclude)release/v0.17.40/**' \
-            ':(exclude)release/v0.17.40.sha256' \
-            ':(exclude)tests/pptx-home-v01740.cjs' \
-            ':(exclude)tests/google-quiz-v01740.cjs' \
-            ':(exclude)tests/quiz-print-v01740.cjs' \
-            ':(exclude).github/workflows/qa-v01740.yml' \
+          git fetch --no-tags --depth=1 origin 3b16df91a78708b4f7e3f17705fd3c50ed52c61f
+          if git diff --quiet 3b16df91a78708b4f7e3f17705fd3c50ed52c61f HEAD -- . \
+            ':(exclude)release/v0.17.41/**' \
+            ':(exclude)release/v0.17.41.sha256' \
+            ':(exclude)tests/image-protection-v01741.cjs' \
+            ':(exclude)tests/workspace-v01741.cjs' \
+            ':(exclude).github/workflows/qa-v01741.yml' \
             ':(exclude).github/workflows/pages.yml'; then
             echo "retest=false" >> "$GITHUB_OUTPUT"
             echo "Archive source and historical tests match the deployed baseline byte-for-byte; all archive checksums still run. New preview is always tested."
@@ -376,6 +375,10 @@ jobs:
           cp -a _site/check-v01739 _site/check-v01740
           cp -a release/v0.17.40/. _site/check-v01740/
           (cd _site/check-v01740 && sha256sum --check --strict ../../release/v0.17.40.sha256)
+          # Reduced-quality image sharing and optional author attribution.
+          cp -a _site/check-v01740 _site/check-v01741
+          cp -a release/v0.17.41/. _site/check-v01741/
+          (cd _site/check-v01741 && sha256sum --check --strict ../../release/v0.17.41.sha256)
           touch _site/.nojekyll
 
       - name: Promote the exact verified v0.17.34 build to the public root
@@ -485,18 +488,19 @@ jobs:
           (cd _site/check-v01738 && sha256sum --check --strict ../../release/v0.17.38.sha256)
           (cd _site && sha256sum --check --strict ../release/v0.17.34.sha256)
 
-      - name: Verify v0.17.40 quiz selection, script export and kana displays
+      - name: Verify v0.17.41 protection, editable teacher packages and quiz export
         shell: bash
         run: |
           set -euo pipefail
           export NODE_PATH="$RUNNER_TEMP/a5-browser-test/node_modules"
           export A5_CHROME="$(command -v google-chrome || true)"
-          node tests/google-quiz-v01740.cjs _site/check-v01740
-          node tests/quiz-print-v01740.cjs _site/check-v01740 chromium
-          node tests/workspace-v01739.cjs _site/check-v01740 chromium
-          node tests/pptx-home-v01740.cjs _site/check-v01740 chromium
-          node tests/pitch-height-labels-v01737.cjs _site/check-v01740 chromium
-          (cd _site/check-v01740 && sha256sum --check --strict ../../release/v0.17.40.sha256)
+          node tests/image-protection-v01741.cjs _site/check-v01741 chromium
+          node tests/google-quiz-v01740.cjs _site/check-v01741
+          node tests/quiz-print-v01740.cjs _site/check-v01741 chromium
+          node tests/workspace-v01741.cjs _site/check-v01741 chromium
+          node tests/pptx-home-v01740.cjs _site/check-v01741 chromium
+          node tests/pitch-height-labels-v01737.cjs _site/check-v01741 chromium
+          (cd _site/check-v01741 && sha256sum --check --strict ../../release/v0.17.41.sha256)
           (cd _site && sha256sum --check --strict ../release/v0.17.34.sha256)
 
       - name: Upload Pages artifact
