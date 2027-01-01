@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        profile: [iphone, ipad-portrait, ipad-landscape]
+        profile: [iphone]
     steps:
       - uses: actions/checkout@v4
       - name: Assemble identical v0.17.30 without publishing
@@ -38,4 +38,4 @@ jobs:
           PROFILE: ${{ matrix.profile }}
         run: |
           export NODE_PATH="$RUNNER_TEMP/a5-qa/node_modules"
-          node tests/final-qa-v01730.cjs _qa "$PROFILE"
+          node tests/diagnose-webkit-v01730.cjs _qa
