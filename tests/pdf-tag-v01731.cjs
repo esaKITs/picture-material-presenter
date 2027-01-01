@@ -31,7 +31,7 @@ function pdf(){
   await menu();await preset.selectOption('right-top');await page.locator('#previewTagRegionBtn').click();await page.waitForFunction(()=>document.getElementById('tagReadPreview').textContent.includes('A102'));
   await page.locator('#tagFilter').selectOption('all');await page.locator('#applyTagBtn').click();await page.waitForFunction(()=>order.length===3);
   // Selecting a different preset must be performed after rendering a card, then applied.
-  await preset.selectOption('right-top');await page.locator('#applyTagRegionAllBtn').click();await page.waitForFunction(()=>cards[0]?.tagCode==='A102'&&document.getElementById('toast').textContent.includes('タグを更新しました'));
+  await preset.selectOption('right-top');await page.locator('#applyTagRegionAllBtn').click();try{await page.waitForFunction(()=>cards[0]?.tagCode==='A102'&&document.getElementById('toast').textContent.includes('タグを更新しました'));}catch(e){console.error('SECOND UPDATE STATE',await page.evaluate(()=>({codes:cards.map(c=>c.tagCode),preset:document.getElementById('tagRegionPreset').value,toast:document.getElementById('toast').textContent,region:materials.find(m=>m.id===currentMaterialIds[0]).tagRegion,filter:document.getElementById('tagFilter').value})));throw e}
   assert.deepEqual(await codes(),['A102','','N103']);assert.equal(await preset.inputValue(),'right-top');
   assert.deepEqual(errors,[]);console.log('PASS PDF TAG '+viewport.width+'x'+viewport.height+': real three-page PDF, strict region, preview, update, filter, reopen, change again');await ctx.close();
  }
