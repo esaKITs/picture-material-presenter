@@ -8,7 +8,7 @@ permissions:
 jobs:
   verify:
     name: WebKit ${{ matrix.profile }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 18
     strategy:
       fail-fast: false
