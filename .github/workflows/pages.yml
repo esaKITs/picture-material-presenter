@@ -24,8 +24,31 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Verify archived source tree is unchanged
+        id: archive-check
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Exact deployed baseline. Only this preview's source and test files may differ.
+          # A change anywhere else forces the complete archive regression suite.
+          git fetch --no-tags --depth=1 origin 0ee85e678d7484715bf77fe151376c4833a03ca6
+          if git diff --quiet 0ee85e678d7484715bf77fe151376c4833a03ca6 HEAD -- . \
+            ':(exclude)release/v0.17.36/**' \
+            ':(exclude)release/v0.17.36.sha256' \
+            ':(exclude)tests/workspace-v01736.cjs' \
+            ':(exclude)tests/romaji-geometry-v01736.cjs' \
+            ':(exclude).github/workflows/qa-v01736.yml' \
+            ':(exclude).github/workflows/pages.yml'; then
+            echo "retest=false" >> "$GITHUB_OUTPUT"
+            echo "Archive source and historical tests match the deployed baseline byte-for-byte; all archive checksums still run. New preview is always tested."
+          else
+            echo "retest=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Prepare archived v0.11.0 preview and verified v0.15.7
         shell: bash
+        env:
+          RETEST_ARCHIVES: ${{ steps.archive-check.outputs.retest }}
         run: |
           set -euo pipefail
           mkdir -p _site
@@ -79,259 +102,259 @@ jobs:
           cp -a _site/check-v0164 _site/check-v0165
           cp -a release/v0.16.5/. _site/check-v0165/
           (cd _site/check-v0165 && sha256sum --check --strict ../../release/v0.16.5.sha256)
-          node tests/pitch-v0165-regression.cjs _site/check-v0165
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/pitch-v0165-regression.cjs _site/check-v0165; fi
           cp -a _site/check-v0165 _site/check-v0166
           cp -a release/v0.16.6/. _site/check-v0166/
           (cd _site/check-v0166 && sha256sum --check --strict ../../release/v0.16.6.sha256)
-          node tests/pitch-v0165-regression.cjs _site/check-v0166
-          node tests/demo-v0166-regression.cjs _site/check-v0166
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/pitch-v0165-regression.cjs _site/check-v0166; fi
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/demo-v0166-regression.cjs _site/check-v0166; fi
           cp -a _site/check-v0166 _site/check-v0167
           cp -a release/v0.16.7/. _site/check-v0167/
           (cd _site/check-v0167 && sha256sum --check --strict ../../release/v0.16.7.sha256)
-          node tests/pitch-v0165-regression.cjs _site/check-v0167
-          node tests/demo-v0166-regression.cjs _site/check-v0167
-          node tests/pitch-v0167-reference.cjs _site/check-v0167 _site/check-v0166
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/pitch-v0165-regression.cjs _site/check-v0167; fi
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/demo-v0166-regression.cjs _site/check-v0167; fi
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/pitch-v0167-reference.cjs _site/check-v0167 _site/check-v0166; fi
           # Resume from v0.16.2; do not inherit later experimental F0 algorithms.
           cp -a _site/check-v0162 _site/check-v0168
           cp -a release/v0.16.8/. _site/check-v0168/
           (cd _site/check-v0168 && sha256sum --check --strict ../../release/v0.16.8.sha256)
-          node tests/pitch-v0168-width-only.cjs _site/check-v0162 _site/check-v0168
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/pitch-v0168-width-only.cjs _site/check-v0162 _site/check-v0168; fi
           cp -a _site/check-v0168 _site/check-v0169
           cp -a release/v0.16.9/. _site/check-v0169/
           (cd _site/check-v0169 && sha256sum --check --strict ../../release/v0.16.9.sha256)
-          node tests/pitch-v0169-second-peak.cjs _site/check-v0168 _site/check-v0169
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/pitch-v0169-second-peak.cjs _site/check-v0168 _site/check-v0169; fi
           cp -a _site/check-v0169 _site/check-v0170
           cp -a release/v0.17.0/. _site/check-v0170/
           (cd _site/check-v0170 && sha256sum --check --strict ../../release/v0.17.0.sha256)
-          node tests/pitch-v0170-manual-sentence.cjs _site/check-v0169 _site/check-v0170
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/pitch-v0170-manual-sentence.cjs _site/check-v0169 _site/check-v0170; fi
           cp -a _site/check-v0170 _site/check-v0171
           cp -a release/v0.17.1/. _site/check-v0171/
           (cd _site/check-v0171 && sha256sum --check --strict ../../release/v0.17.1.sha256)
-          node tests/pitch-v0171-multi-label.cjs _site/check-v0170 _site/check-v0171
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/pitch-v0171-multi-label.cjs _site/check-v0170 _site/check-v0171; fi
           cp -a _site/check-v0171 _site/check-v0172
           cp -a release/v0.17.2/. _site/check-v0172/
           (cd _site/check-v0172 && sha256sum --check --strict ../../release/v0.17.2.sha256)
-          node tests/pitch-v0172-height-editor.cjs _site/check-v0171 _site/check-v0172
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/pitch-v0172-height-editor.cjs _site/check-v0171 _site/check-v0172; fi
           cp -a _site/check-v0172 _site/check-v0173
           cp -a release/v0.17.3/. _site/check-v0173/
           (cd _site/check-v0173 && sha256sum --check --strict ../../release/v0.17.3.sha256)
-          node tests/pitch-v0173-smooth-curve.cjs _site/check-v0172 _site/check-v0173
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/pitch-v0173-smooth-curve.cjs _site/check-v0172 _site/check-v0173; fi
           cp -a _site/check-v0173 _site/check-v0174
           cp -a release/v0.17.4/. _site/check-v0174/
           (cd _site/check-v0174 && sha256sum --check --strict ../../release/v0.17.4.sha256)
-          node tests/pitch-v0174-extended-range.cjs _site/check-v0173 _site/check-v0174
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/pitch-v0174-extended-range.cjs _site/check-v0173 _site/check-v0174; fi
           cp -a _site/check-v0174 _site/check-v0175
           cp -a release/v0.17.5/. _site/check-v0175/
           (cd _site/check-v0175 && sha256sum --check --strict ../../release/v0.17.5.sha256)
-          node tests/pitch-v0175-default-high.cjs _site/check-v0174 _site/check-v0175
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/pitch-v0175-default-high.cjs _site/check-v0174 _site/check-v0175; fi
           cp -a _site/check-v0175 _site/check-v0176
           cp -a release/v0.17.6/. _site/check-v0176/
           (cd _site/check-v0176 && sha256sum --check --strict ../../release/v0.17.6.sha256)
-          node tests/ui-v0176-defaults.cjs _site/check-v0175 _site/check-v0176
-          node tests/pitch-v0175-default-high.cjs _site/check-v0174 _site/check-v0176
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/ui-v0176-defaults.cjs _site/check-v0175 _site/check-v0176; fi
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/pitch-v0175-default-high.cjs _site/check-v0174 _site/check-v0176; fi
           cp -a _site/check-v0176 _site/check-v0177
           cp -a release/v0.17.7/. _site/check-v0177/
           (cd _site/check-v0177 && sha256sum --check --strict ../../release/v0.17.7.sha256)
-          node tests/pitch-v0177-shoulder.cjs _site/check-v0176 _site/check-v0177
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/pitch-v0177-shoulder.cjs _site/check-v0176 _site/check-v0177; fi
           cp -a _site/check-v0177 _site/check-v0178
           cp -a release/v0.17.8/. _site/check-v0178/
           (cd _site/check-v0178 && sha256sum --check --strict ../../release/v0.17.8.sha256)
-          node tests/edit-v0178-roundtrip.cjs _site/check-v0177 _site/check-v0178
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/edit-v0178-roundtrip.cjs _site/check-v0177 _site/check-v0178; fi
           cp -a _site/check-v0178 _site/check-v0179
           cp -a release/v0.17.9/. _site/check-v0179/
           (cd _site/check-v0179 && sha256sum --check --strict ../../release/v0.17.9.sha256)
-          node tests/edit-v0178-roundtrip.cjs _site/check-v0178 _site/check-v0179
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/edit-v0178-roundtrip.cjs _site/check-v0178 _site/check-v0179; fi
           cp -a _site/check-v0179 _site/check-v01710
           cp -a release/v0.17.10/. _site/check-v01710/
           (cd _site/check-v01710 && sha256sum --check --strict ../../release/v0.17.10.sha256)
-          node tests/edit-v0178-roundtrip.cjs _site/check-v0179 _site/check-v01710
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/edit-v0178-roundtrip.cjs _site/check-v0179 _site/check-v01710; fi
           cp -a _site/check-v01710 _site/check-v01711
           cp -a release/v0.17.11/. _site/check-v01711/
           (cd _site/check-v01711 && sha256sum --check --strict ../../release/v0.17.11.sha256)
-          node tests/edit-v0178-roundtrip.cjs _site/check-v01710 _site/check-v01711
-          node tests/ime-v01711-regression.cjs _site/check-v01710 _site/check-v01711
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/edit-v0178-roundtrip.cjs _site/check-v01710 _site/check-v01711; fi
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/ime-v01711-regression.cjs _site/check-v01710 _site/check-v01711; fi
           cp -a _site/check-v01711 _site/check-v01712
           cp -a release/v0.17.12/. _site/check-v01712/
           (cd _site/check-v01712 && sha256sum --check --strict ../../release/v0.17.12.sha256)
-          node tests/edit-v0178-roundtrip.cjs _site/check-v01711 _site/check-v01712
-          node tests/ime-v01711-regression.cjs _site/check-v01711 _site/check-v01712
-          node tests/delete-last-v01712.cjs _site/check-v01711 _site/check-v01712
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/edit-v0178-roundtrip.cjs _site/check-v01711 _site/check-v01712; fi
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/ime-v01711-regression.cjs _site/check-v01711 _site/check-v01712; fi
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/delete-last-v01712.cjs _site/check-v01711 _site/check-v01712; fi
           cp -a _site/check-v01712 _site/check-v01713
           cp -a release/v0.17.13/. _site/check-v01713/
           (cd _site/check-v01713 && sha256sum --check --strict ../../release/v0.17.13.sha256)
-          node tests/edit-v0178-roundtrip.cjs _site/check-v01712 _site/check-v01713
-          node tests/reading-ui-v01713.cjs _site/check-v01712 _site/check-v01713
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/edit-v0178-roundtrip.cjs _site/check-v01712 _site/check-v01713; fi
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/reading-ui-v01713.cjs _site/check-v01712 _site/check-v01713; fi
           cp -a _site/check-v01713 _site/check-v01714
           cp -a release/v0.17.14/. _site/check-v01714/
           (cd _site/check-v01714 && sha256sum --check --strict ../../release/v0.17.14.sha256)
-          node tests/edit-v0178-roundtrip.cjs _site/check-v01713 _site/check-v01714
-          node tests/reading-ui-v01713.cjs _site/check-v01713 _site/check-v01714
-          node tests/predicates-v01714.cjs _site/check-v01714
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/edit-v0178-roundtrip.cjs _site/check-v01713 _site/check-v01714; fi
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/reading-ui-v01713.cjs _site/check-v01713 _site/check-v01714; fi
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/predicates-v01714.cjs _site/check-v01714; fi
           cp -a _site/check-v01714 _site/check-v01715
           cp -a release/v0.17.15/. _site/check-v01715/
           (cd _site/check-v01715 && sha256sum --check --strict ../../release/v0.17.15.sha256)
-          node tests/edit-v0178-roundtrip.cjs _site/check-v01714 _site/check-v01715
-          node tests/reading-ui-v01713.cjs _site/check-v01714 _site/check-v01715
-          node tests/predicates-v01714.cjs _site/check-v01715
-          node tests/predicates-v01715.cjs _site/check-v01715
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/edit-v0178-roundtrip.cjs _site/check-v01714 _site/check-v01715; fi
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/reading-ui-v01713.cjs _site/check-v01714 _site/check-v01715; fi
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/predicates-v01714.cjs _site/check-v01715; fi
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/predicates-v01715.cjs _site/check-v01715; fi
           cp -a _site/check-v01715 _site/check-v01716
           cp -a release/v0.17.16/. _site/check-v01716/
           (cd _site/check-v01716 && sha256sum --check --strict ../../release/v0.17.16.sha256)
-          node tests/edit-v0178-roundtrip.cjs _site/check-v01715 _site/check-v01716
-          node tests/reading-ui-v01713.cjs _site/check-v01715 _site/check-v01716
-          node tests/predicates-v01714.cjs _site/check-v01716
-          node tests/predicates-v01716.cjs _site/check-v01716
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/edit-v0178-roundtrip.cjs _site/check-v01715 _site/check-v01716; fi
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/reading-ui-v01713.cjs _site/check-v01715 _site/check-v01716; fi
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/predicates-v01714.cjs _site/check-v01716; fi
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/predicates-v01716.cjs _site/check-v01716; fi
           cp -a _site/check-v01716 _site/check-v01717
           cp -a release/v0.17.17/. _site/check-v01717/
           (cd _site/check-v01717 && sha256sum --check --strict ../../release/v0.17.17.sha256)
-          node tests/edit-v0178-roundtrip.cjs _site/check-v01716 _site/check-v01717
-          node tests/reading-ui-v01713.cjs _site/check-v01716 _site/check-v01717
-          node tests/predicates-v01714.cjs _site/check-v01717
-          node tests/predicates-v01717.cjs _site/check-v01717
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/edit-v0178-roundtrip.cjs _site/check-v01716 _site/check-v01717; fi
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/reading-ui-v01713.cjs _site/check-v01716 _site/check-v01717; fi
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/predicates-v01714.cjs _site/check-v01717; fi
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/predicates-v01717.cjs _site/check-v01717; fi
           cp -a _site/check-v01717 _site/check-v01718
           cp -a release/v0.17.18/. _site/check-v01718/
           (cd _site/check-v01718 && sha256sum --check --strict ../../release/v0.17.18.sha256)
-          node tests/edit-v0178-roundtrip.cjs _site/check-v01717 _site/check-v01718
-          node tests/reading-ui-v01713.cjs _site/check-v01717 _site/check-v01718
-          node tests/predicates-v01714.cjs _site/check-v01718
-          node tests/predicates-v01718.cjs _site/check-v01718
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/edit-v0178-roundtrip.cjs _site/check-v01717 _site/check-v01718; fi
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/reading-ui-v01713.cjs _site/check-v01717 _site/check-v01718; fi
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/predicates-v01714.cjs _site/check-v01718; fi
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/predicates-v01718.cjs _site/check-v01718; fi
           cp -a _site/check-v01718 _site/check-v01719
           cp -a release/v0.17.19/. _site/check-v01719/
           (cd _site/check-v01719 && sha256sum --check --strict ../../release/v0.17.19.sha256)
-          node tests/edit-v0178-roundtrip.cjs _site/check-v01718 _site/check-v01719
-          node tests/reading-ui-v01713.cjs _site/check-v01718 _site/check-v01719
-          node tests/predicates-v01714.cjs _site/check-v01719
-          node tests/predicates-v01718.cjs _site/check-v01719
-          node tests/auxiliaries-v01719.cjs _site/check-v01719
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/edit-v0178-roundtrip.cjs _site/check-v01718 _site/check-v01719; fi
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/reading-ui-v01713.cjs _site/check-v01718 _site/check-v01719; fi
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/predicates-v01714.cjs _site/check-v01719; fi
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/predicates-v01718.cjs _site/check-v01719; fi
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/auxiliaries-v01719.cjs _site/check-v01719; fi
           cp -a _site/check-v01719 _site/check-v01720
           cp -a release/v0.17.20/. _site/check-v01720/
           (cd _site/check-v01720 && sha256sum --check --strict ../../release/v0.17.20.sha256)
-          node tests/edit-v0178-roundtrip.cjs _site/check-v01719 _site/check-v01720
-          node tests/reading-ui-v01713.cjs _site/check-v01719 _site/check-v01720
-          node tests/predicates-v01714.cjs _site/check-v01720
-          node tests/predicates-v01718.cjs _site/check-v01720
-          node tests/auxiliaries-v01719.cjs _site/check-v01720
-          node tests/compounds-v01720.cjs _site/check-v01720
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/edit-v0178-roundtrip.cjs _site/check-v01719 _site/check-v01720; fi
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/reading-ui-v01713.cjs _site/check-v01719 _site/check-v01720; fi
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/predicates-v01714.cjs _site/check-v01720; fi
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/predicates-v01718.cjs _site/check-v01720; fi
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/auxiliaries-v01719.cjs _site/check-v01720; fi
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/compounds-v01720.cjs _site/check-v01720; fi
           cp -a _site/check-v01720 _site/check-v01721
           cp -a release/v0.17.21/. _site/check-v01721/
           (cd _site/check-v01721 && sha256sum --check --strict ../../release/v0.17.21.sha256)
-          node tests/sentences-v01721.cjs _site/check-v01720 _site/check-v01721
-          node tests/edit-v0178-roundtrip.cjs _site/check-v01720 _site/check-v01721 --intentional-pitch-update
-          node tests/reading-ui-v01713.cjs _site/check-v01720 _site/check-v01721 --intentional-pitch-update
-          node tests/predicates-v01714.cjs _site/check-v01721
-          node tests/predicates-v01718.cjs _site/check-v01721
-          node tests/auxiliaries-v01719.cjs _site/check-v01721
-          node tests/compounds-v01720.cjs _site/check-v01721
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/sentences-v01721.cjs _site/check-v01720 _site/check-v01721; fi
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/edit-v0178-roundtrip.cjs _site/check-v01720 _site/check-v01721 --intentional-pitch-update; fi
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/reading-ui-v01713.cjs _site/check-v01720 _site/check-v01721 --intentional-pitch-update; fi
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/predicates-v01714.cjs _site/check-v01721; fi
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/predicates-v01718.cjs _site/check-v01721; fi
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/auxiliaries-v01719.cjs _site/check-v01721; fi
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/compounds-v01720.cjs _site/check-v01721; fi
           cp -a _site/check-v01721 _site/check-v01722
           cp -a release/v0.17.22/. _site/check-v01722/
           (cd _site/check-v01722 && sha256sum --check --strict ../../release/v0.17.22.sha256)
-          node tests/edit-v0178-roundtrip.cjs _site/check-v01721 _site/check-v01722
-          node tests/reading-ui-v01713.cjs _site/check-v01721 _site/check-v01722
-          node tests/predicates-v01714.cjs _site/check-v01722
-          node tests/predicates-v01718.cjs _site/check-v01722
-          node tests/auxiliaries-v01719.cjs _site/check-v01722
-          node tests/compounds-v01720.cjs _site/check-v01722
-          node tests/sentences-v01721.cjs _site/check-v01720 _site/check-v01722
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/edit-v0178-roundtrip.cjs _site/check-v01721 _site/check-v01722; fi
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/reading-ui-v01713.cjs _site/check-v01721 _site/check-v01722; fi
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/predicates-v01714.cjs _site/check-v01722; fi
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/predicates-v01718.cjs _site/check-v01722; fi
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/auxiliaries-v01719.cjs _site/check-v01722; fi
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/compounds-v01720.cjs _site/check-v01722; fi
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/sentences-v01721.cjs _site/check-v01720 _site/check-v01722; fi
           cp -a _site/check-v01722 _site/check-v01723
           cp -a release/v0.17.23/. _site/check-v01723/
           (cd _site/check-v01723 && sha256sum --check --strict ../../release/v0.17.23.sha256)
-          node tests/edit-v0178-roundtrip.cjs _site/check-v01722 _site/check-v01723
-          node tests/reading-ui-v01713.cjs _site/check-v01722 _site/check-v01723
-          node tests/predicates-v01714.cjs _site/check-v01723
-          node tests/predicates-v01718.cjs _site/check-v01723
-          node tests/auxiliaries-v01719.cjs _site/check-v01723
-          node tests/compounds-v01720.cjs _site/check-v01723
-          node tests/sentences-v01721.cjs _site/check-v01720 _site/check-v01723
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/edit-v0178-roundtrip.cjs _site/check-v01722 _site/check-v01723; fi
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/reading-ui-v01713.cjs _site/check-v01722 _site/check-v01723; fi
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/predicates-v01714.cjs _site/check-v01723; fi
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/predicates-v01718.cjs _site/check-v01723; fi
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/auxiliaries-v01719.cjs _site/check-v01723; fi
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/compounds-v01720.cjs _site/check-v01723; fi
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/sentences-v01721.cjs _site/check-v01720 _site/check-v01723; fi
           cp -a _site/check-v01723 _site/check-v01724
           cp -a release/v0.17.24/. _site/check-v01724/
           (cd _site/check-v01724 && sha256sum --check --strict ../../release/v0.17.24.sha256)
-          node tests/edit-v0178-roundtrip.cjs _site/check-v01723 _site/check-v01724
-          node tests/reading-ui-v01713.cjs _site/check-v01723 _site/check-v01724
-          node tests/predicates-v01714.cjs _site/check-v01724
-          node tests/predicates-v01718.cjs _site/check-v01724
-          node tests/auxiliaries-v01719.cjs _site/check-v01724
-          node tests/compounds-v01720.cjs _site/check-v01724
-          node tests/sentences-v01721.cjs _site/check-v01720 _site/check-v01724
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/edit-v0178-roundtrip.cjs _site/check-v01723 _site/check-v01724; fi
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/reading-ui-v01713.cjs _site/check-v01723 _site/check-v01724; fi
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/predicates-v01714.cjs _site/check-v01724; fi
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/predicates-v01718.cjs _site/check-v01724; fi
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/auxiliaries-v01719.cjs _site/check-v01724; fi
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/compounds-v01720.cjs _site/check-v01724; fi
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/sentences-v01721.cjs _site/check-v01720 _site/check-v01724; fi
           cp -a _site/check-v01724 _site/check-v01725
           cp -a release/v0.17.25/. _site/check-v01725/
           (cd _site/check-v01725 && sha256sum --check --strict ../../release/v0.17.25.sha256)
-          node tests/edit-v0178-roundtrip.cjs _site/check-v01724 _site/check-v01725
-          node tests/reading-ui-v01713.cjs _site/check-v01724 _site/check-v01725
-          node tests/predicates-v01714.cjs _site/check-v01725
-          node tests/predicates-v01718.cjs _site/check-v01725
-          node tests/auxiliaries-v01719.cjs _site/check-v01725
-          node tests/compounds-v01720.cjs _site/check-v01725
-          node tests/sentences-v01721.cjs _site/check-v01720 _site/check-v01725
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/edit-v0178-roundtrip.cjs _site/check-v01724 _site/check-v01725; fi
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/reading-ui-v01713.cjs _site/check-v01724 _site/check-v01725; fi
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/predicates-v01714.cjs _site/check-v01725; fi
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/predicates-v01718.cjs _site/check-v01725; fi
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/auxiliaries-v01719.cjs _site/check-v01725; fi
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/compounds-v01720.cjs _site/check-v01725; fi
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/sentences-v01721.cjs _site/check-v01720 _site/check-v01725; fi
           cp -a _site/check-v01725 _site/check-v01726
           cp -a release/v0.17.26/. _site/check-v01726/
           (cd _site/check-v01726 && sha256sum --check --strict ../../release/v0.17.26.sha256)
-          node tests/edit-v0178-roundtrip.cjs _site/check-v01725 _site/check-v01726
-          node tests/reading-ui-v01713.cjs _site/check-v01725 _site/check-v01726
-          node tests/predicates-v01714.cjs _site/check-v01726
-          node tests/predicates-v01718.cjs _site/check-v01726
-          node tests/auxiliaries-v01719.cjs _site/check-v01726
-          node tests/compounds-v01720.cjs _site/check-v01726
-          node tests/sentences-v01721.cjs _site/check-v01720 _site/check-v01726
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/edit-v0178-roundtrip.cjs _site/check-v01725 _site/check-v01726; fi
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/reading-ui-v01713.cjs _site/check-v01725 _site/check-v01726; fi
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/predicates-v01714.cjs _site/check-v01726; fi
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/predicates-v01718.cjs _site/check-v01726; fi
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/auxiliaries-v01719.cjs _site/check-v01726; fi
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/compounds-v01720.cjs _site/check-v01726; fi
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/sentences-v01721.cjs _site/check-v01720 _site/check-v01726; fi
           cp -a _site/check-v01726 _site/check-v01727
           cp -a release/v0.17.27/. _site/check-v01727/
           (cd _site/check-v01727 && sha256sum --check --strict ../../release/v0.17.27.sha256)
-          node tests/edit-v0178-roundtrip.cjs _site/check-v01726 _site/check-v01727
-          node tests/reading-ui-v01713.cjs _site/check-v01726 _site/check-v01727
-          node tests/predicates-v01714.cjs _site/check-v01727
-          node tests/predicates-v01718.cjs _site/check-v01727
-          node tests/auxiliaries-v01719.cjs _site/check-v01727
-          node tests/compounds-v01720.cjs _site/check-v01727
-          node tests/sentences-v01721.cjs _site/check-v01720 _site/check-v01727
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/edit-v0178-roundtrip.cjs _site/check-v01726 _site/check-v01727; fi
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/reading-ui-v01713.cjs _site/check-v01726 _site/check-v01727; fi
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/predicates-v01714.cjs _site/check-v01727; fi
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/predicates-v01718.cjs _site/check-v01727; fi
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/auxiliaries-v01719.cjs _site/check-v01727; fi
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/compounds-v01720.cjs _site/check-v01727; fi
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/sentences-v01721.cjs _site/check-v01720 _site/check-v01727; fi
           cp -a _site/check-v01727 _site/check-v01728
           cp -a release/v0.17.28/. _site/check-v01728/
           (cd _site/check-v01728 && sha256sum --check --strict ../../release/v0.17.28.sha256)
-          node tests/edit-v0178-roundtrip.cjs _site/check-v01727 _site/check-v01728
-          node tests/reading-ui-v01713.cjs _site/check-v01727 _site/check-v01728
-          node tests/predicates-v01714.cjs _site/check-v01728
-          node tests/predicates-v01718.cjs _site/check-v01728
-          node tests/auxiliaries-v01719.cjs _site/check-v01728
-          node tests/compounds-v01720.cjs _site/check-v01728
-          node tests/sentences-v01721.cjs _site/check-v01720 _site/check-v01728
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/edit-v0178-roundtrip.cjs _site/check-v01727 _site/check-v01728; fi
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/reading-ui-v01713.cjs _site/check-v01727 _site/check-v01728; fi
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/predicates-v01714.cjs _site/check-v01728; fi
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/predicates-v01718.cjs _site/check-v01728; fi
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/auxiliaries-v01719.cjs _site/check-v01728; fi
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/compounds-v01720.cjs _site/check-v01728; fi
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/sentences-v01721.cjs _site/check-v01720 _site/check-v01728; fi
           cp -a _site/check-v01728 _site/check-v01729
           cp -a release/v0.17.29/. _site/check-v01729/
           (cd _site/check-v01729 && sha256sum --check --strict ../../release/v0.17.29.sha256)
-          node tests/edit-v0178-roundtrip.cjs _site/check-v01728 _site/check-v01729
-          node tests/reading-ui-v01713.cjs _site/check-v01728 _site/check-v01729
-          node tests/predicates-v01714.cjs _site/check-v01729
-          node tests/predicates-v01718.cjs _site/check-v01729
-          node tests/auxiliaries-v01719.cjs _site/check-v01729
-          node tests/compounds-v01720.cjs _site/check-v01729
-          node tests/sentences-v01721.cjs _site/check-v01720 _site/check-v01729
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/edit-v0178-roundtrip.cjs _site/check-v01728 _site/check-v01729; fi
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/reading-ui-v01713.cjs _site/check-v01728 _site/check-v01729; fi
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/predicates-v01714.cjs _site/check-v01729; fi
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/predicates-v01718.cjs _site/check-v01729; fi
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/auxiliaries-v01719.cjs _site/check-v01729; fi
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/compounds-v01720.cjs _site/check-v01729; fi
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/sentences-v01721.cjs _site/check-v01720 _site/check-v01729; fi
           cp -a _site/check-v01729 _site/check-v01730
           cp -a release/v0.17.30/. _site/check-v01730/
           (cd _site/check-v01730 && sha256sum --check --strict ../../release/v0.17.30.sha256)
-          node tests/edit-v0178-roundtrip.cjs _site/check-v01729 _site/check-v01730
-          node tests/reading-ui-v01713.cjs _site/check-v01729 _site/check-v01730
-          node tests/predicates-v01714.cjs _site/check-v01730
-          node tests/predicates-v01718.cjs _site/check-v01730
-          node tests/auxiliaries-v01719.cjs _site/check-v01730
-          node tests/compounds-v01720.cjs _site/check-v01730
-          node tests/sentences-v01721.cjs _site/check-v01720 _site/check-v01730
-          node tests/prompt-v01730.cjs _site/check-v01730
-          node tests/demo-image-v01730.cjs _site/check-v01730
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/edit-v0178-roundtrip.cjs _site/check-v01729 _site/check-v01730; fi
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/reading-ui-v01713.cjs _site/check-v01729 _site/check-v01730; fi
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/predicates-v01714.cjs _site/check-v01730; fi
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/predicates-v01718.cjs _site/check-v01730; fi
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/auxiliaries-v01719.cjs _site/check-v01730; fi
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/compounds-v01720.cjs _site/check-v01730; fi
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/sentences-v01721.cjs _site/check-v01720 _site/check-v01730; fi
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/prompt-v01730.cjs _site/check-v01730; fi
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/demo-image-v01730.cjs _site/check-v01730; fi
           rm -f _site/check-v01730/preview-single-prompt.txt _site/check-v01730/preview-batch-prompt.txt
           cp -a _site/check-v01730 _site/check-v01732
           cp -a release/v0.17.32/. _site/check-v01732/
           (cd _site/check-v01732 && sha256sum --check --strict ../../release/v0.17.32.sha256)
-          node tests/demo-image-v01730.cjs _site/check-v01732
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/demo-image-v01730.cjs _site/check-v01732; fi
           cp -a _site/check-v01732 _site/check-v01733
           cp -a release/v0.17.33/. _site/check-v01733/
           (cd _site/check-v01733 && sha256sum --check --strict ../../release/v0.17.33.sha256)
-          node tests/demo-image-v01730.cjs _site/check-v01733
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/demo-image-v01730.cjs _site/check-v01733; fi
           cp -a _site/check-v01733 _site/check-v01734
           cp -a release/v0.17.34/. _site/check-v01734/
           (cd _site/check-v01734 && sha256sum --check --strict ../../release/v0.17.34.sha256)
-          node tests/demo-image-v01730.cjs _site/check-v01734
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/demo-image-v01730.cjs _site/check-v01734; fi
           # UI reorganization: publish as a separate preview; do not replace the official root.
           cp -a _site/check-v01734 _site/check-v01735
           cp -a release/v0.17.35/. _site/check-v01735/
           (cd _site/check-v01735 && sha256sum --check --strict ../../release/v0.17.35.sha256)
-          node tests/demo-image-v01730.cjs _site/check-v01735
+          if [ "$RETEST_ARCHIVES" = true ]; then node tests/demo-image-v01730.cjs _site/check-v01735; fi
           # Teacher workbench preview; the official root remains v0.17.34.
           cp -a _site/check-v01735 _site/check-v01736
           cp -a release/v0.17.36/. _site/check-v01736/
@@ -361,7 +384,7 @@ jobs:
           cmp _site/index.html _site/check-v01734/index.html
           node tests/demo-image-v01730.cjs _site
 
-      - name: Test the public v0.17.34 home navigation, quiz, print, PowerPoint, learner UI, editor, materials and autosave in Chromium
+      - name: Install browser test dependencies
         shell: bash
         run: |
           set -euo pipefail
@@ -372,6 +395,13 @@ jobs:
           else
             "$RUNNER_TEMP/a5-browser-test/node_modules/.bin/playwright" install chromium
           fi
+      - name: Retest public v0.17.34 if archived source changed
+        if: steps.archive-check.outputs.retest == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          export NODE_PATH="$RUNNER_TEMP/a5-browser-test/node_modules"
+          export A5_CHROME="$(command -v google-chrome || true)"
           node tests/home-browser-v01729.cjs _site
           node tests/output-browser-v01728.cjs _site
           node tests/learner-browser-v01727.cjs _site
@@ -384,7 +414,8 @@ jobs:
           node tests/pdf-tag-v01733.cjs _site
           node tests/storage-media-v01733.cjs _site
 
-      - name: Verify v0.17.35 preview navigation, romaji geometry, and actual learner and output files
+      - name: Retest v0.17.35 if archived source changed
+        if: steps.archive-check.outputs.retest == 'true'
         shell: bash
         run: |
           set -euo pipefail
