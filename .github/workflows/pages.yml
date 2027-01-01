@@ -332,6 +332,10 @@ jobs:
           cp -a release/v0.17.35/. _site/check-v01735/
           (cd _site/check-v01735 && sha256sum --check --strict ../../release/v0.17.35.sha256)
           node tests/demo-image-v01730.cjs _site/check-v01735
+          # Teacher workbench preview; the official root remains v0.17.34.
+          cp -a _site/check-v01735 _site/check-v01736
+          cp -a release/v0.17.36/. _site/check-v01736/
+          (cd _site/check-v01736 && sha256sum --check --strict ../../release/v0.17.36.sha256)
           touch _site/.nojekyll
 
       - name: Promote the exact verified v0.17.34 build to the public root
@@ -392,6 +396,17 @@ jobs:
           node tests/output-browser-v01735.cjs _site/check-v01735
           node tests/release-readiness-v01735.cjs _site/check-v01735
           (cd _site/check-v01735 && sha256sum --check --strict ../../release/v0.17.35.sha256)
+          (cd _site && sha256sum --check --strict ../release/v0.17.34.sha256)
+
+      - name: Verify v0.17.36 workspace preview and pitch alignment
+        shell: bash
+        run: |
+          set -euo pipefail
+          export NODE_PATH="$RUNNER_TEMP/a5-browser-test/node_modules"
+          export A5_CHROME="$(command -v google-chrome || true)"
+          node tests/workspace-v01736.cjs _site/check-v01736 chromium
+          node tests/romaji-geometry-v01736.cjs _site/check-v01736 chromium
+          (cd _site/check-v01736 && sha256sum --check --strict ../../release/v0.17.36.sha256)
           (cd _site && sha256sum --check --strict ../release/v0.17.34.sha256)
 
       - name: Upload Pages artifact
