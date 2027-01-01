@@ -734,6 +734,12 @@ body.has-material #sidePanel .return-material{display:inline}
 .a5ve-height-dialog>header,.a5ve-devoice-dialog>header,.a5ve-prompt-options>header{flex:none;height:auto}
 .a5ve-height-dialog>.a5ve-phon-main,.a5ve-devoice-dialog>.a5ve-phon-main,.a5ve-prompt-options>.a5ve-phon-main{min-height:0;flex:1;overflow:auto}
 .a5ve-height-dialog>.a5ve-sentence-footer,.a5ve-devoice-dialog>.a5ve-sentence-footer,.a5ve-prompt-options>.a5ve-sentence-footer{flex:none}
+/* Safari needs a definite dialog height and a bounded content track; flex:1
+   in an auto-height dialog can collapse the scroll area to its padding. */
+.a5ve-height-dialog[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:min(90vh,690px);height:min(90dvh,690px);overflow:hidden}
+.a5ve-height-dialog>.a5ve-phon-main{min-height:0;overflow:auto;overscroll-behavior:contain}
+@media(orientation:landscape) and (max-height:550px){.a5ve-height-graph svg{height:96px}.a5ve-height-dialog .a5ve-phon-main{padding:8px;gap:6px}.a5ve-height-dialog .a5ve-height-graph{padding:6px 6px 4px}}
+
 @media(max-width:620px){
  #a5VocabDialog .a5ve-table th:first-child,#a5VocabDialog .a5ve-table td:first-child{width:clamp(106px,31vw,126px)}
  #a5VocabDialog .a5ve-table th:nth-child(5){width:190px}

@@ -21,10 +21,11 @@ try{
  return {view:[innerWidth,innerHeight],box:b.toJSON(),main:m.toJSON(),plot:r.toJSON(),labels:labels.map(e=>e.getBoundingClientRect().toJSON()),scrollHeight:box.scrollHeight,clientHeight:box.clientHeight}
  });
  console.log('GEOMETRY '+JSON.stringify(geometry));
+ assert.ok(geometry.main.height>=100,'dialog scroll area collapsed');
  assert.ok(geometry.scrollHeight<=geometry.clientHeight+1,'labels clipped inside graph');
  assert.ok(geometry.labels.every((l,i)=>Math.abs(l.left+l.width/2-(geometry.plot.left+(i+.5)*geometry.plot.width/3))<2),'mora center mismatch');
  assert.ok(geometry.labels.every(l=>l.bottom<=geometry.box.bottom+1&&l.top>=geometry.plot.bottom-1&&l.height>=40),'labels hidden or not tappable');
- if(geometry.view[1]>=600)assert.ok(geometry.labels.every(l=>l.bottom<=geometry.main.bottom+1),'labels below initial viewport');
+ if(geometry.view[1]>=600)assert.ok(geometry.labels.every(l=>l.bottom<=geometry.main.bottom+1),'labels below initial viewport');else{await d.locator('.a5ve-height-graph').scrollIntoViewIfNeeded();const fit=await d.evaluate(el=>{const main=el.querySelector('.a5ve-phon-main').getBoundingClientRect(),graph=el.querySelector('.a5ve-height-graph').getBoundingClientRect();return graph.height<=main.height+2&&graph.top>=main.top-4&&graph.bottom<=main.bottom+4});assert.ok(fit,'landscape plot and letters cannot be seen together')}
  await labels.nth(2).click();assert.equal(await dots.nth(2).getAttribute('class'),'a5ve-height-dot selected');
  const auto=await path.getAttribute('d'),coords=await dots.evaluateAll(es=>es.map(e=>e.getAttribute('cy')));
  await selector.selectOption('romaji');assert.deepEqual(await labels.allTextContents(),['hi','ku','i']);assert.equal(await path.getAttribute('d'),auto);assert.match(await d.locator('[role=status]').textContent(),/3モーラ目 i（い）/);
