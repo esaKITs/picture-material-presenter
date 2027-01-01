@@ -1,0 +1,14 @@
+const assert=require('node:assert/strict'),vm=require('node:vm'),path=require('node:path');
+const root=path.resolve(process.argv[2]),q=require(path.join(root,'a5-quiz.js')),r=require(path.join(root,'a5-ruby.js'));
+const flags={kana:true,hiragana:true,registered:true,romaji:true};
+assert.deepEqual(q.answers({kanji:'ワイン',kana:'わいん',romaji:'wain'},flags,r.mixedKana),['ワイン','わいん','wain']);
+assert.deepEqual(q.answers({kanji:'アメリカ人',kana:'あめりかじん',romaji:'amerikajin'},flags,r.mixedKana),['アメリカじん','あめりかじん','アメリカ人','amerikajin']);
+assert.deepEqual(q.answers({kanji:'位置',kana:'いち',romaji:'ichi'},{registered:true},r.mixedKana),['位置']);
+const store=new Map(),items=[],grades=[],images=[];let trigger=0,submits=0;
+const form={setIsQuiz(){return this},setDescription(){return this},setConfirmationMessage(){return this},addTextItem(){const id=items.length+1,item={getId:()=>id,setTitle(){return this},setRequired(){return this},setPoints(){return this}};items.push(item);return item},addImageItem(){return {setImage(blob){images.push(blob);return this},setAlignment(){return this}}},addSectionHeaderItem(){return {setTitle(){return this}}},getId:()=> 'form',getEditUrl:()=> 'teacher',getPublishedUrl:()=> 'student',getItems:()=>items,getResponse:()=>response,submitGrades(){submits++;return this},getResponses:()=>[response]};
+const values=['Student',' ＷＡＩＮ ','bad'];const response={getId:()=> 'response',getGradableResponseForItem(item){const i=item.getId()-1;return {getScore:()=>grades[i]??null,getResponse:()=>values[i],setScore(score){this.score=score;this.index=i;return this}}},withItemGrade(r){grades[r.index]=r.score;return this}};
+const ctx=vm.createContext({console:{log(){}},FormApp:{create:(title,published)=>{assert.equal(published,false);return form},openById:()=>form,Alignment:{CENTER:0}},Utilities:{base64Decode:v=>Buffer.from(v,'base64'),newBlob:(v,t)=>({v,t})},PropertiesService:{getScriptProperties:()=>({getProperty:k=>store.get(k),setProperty:(k,v)=>store.set(k,v)})},ScriptApp:{newTrigger(name){assert.equal(name,'gradeQuiz');return {forForm(){return this},onFormSubmit(){return this},create(){trigger++}}}},LockService:{getScriptLock:()=>({waitLock(){},releaseLock(){}})},event:{source:form,response}});
+vm.runInContext(q.googleScript('テスト',[{image:'data:image/jpeg;base64,AAAA',answers:['ワイン','わいん','wain'],heading:'名詞 / Nouns'},{image:'data:image/jpeg;base64,AAAA',answers:['位置','いち','ichi']}]),ctx);
+vm.runInContext('createQuiz();createQuiz();gradeQuiz(event);gradeQuiz(event);',ctx);
+assert.equal(trigger,1);assert.equal(images.length,2);assert.equal(submits,1);assert.deepEqual(grades.slice(1),[1,0]);
+console.log('PASS mixed kana, script creation (mock), normalized multiple answers, nonrecursive grading');
