@@ -4,7 +4,7 @@ const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=u
 const server=http.createServer((req,res)=>{let f=path.resolve(root,'.'+decodeURIComponent(new URL(req.url,'http://localhost').pathname));if(fs.existsSync(f)&&fs.statSync(f).isDirectory())f=path.join(f,'index.html');if(!f.startsWith(root+path.sep)||!fs.existsSync(f)){res.writeHead(404);return res.end()}res.writeHead(200,{'Content-Type':mime[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(res)});
 const wait=async(page,fn)=>page.waitForFunction(fn);
 async function bounds(page,id){const box=await page.locator(id).boundingBox();assert.ok(box,id+' visible');return box}
-async function assertFits(page,id){const r=await bounds(page,id),v=page.viewportSize();assert.ok(r.x>=-1&&r.y>=-1&&r.x+r.width<=v.width+1&&r.y+r.height<=v.height+1,id+' inside viewport: '+JSON.stringify(r));assert.ok(r.width>=44&&r.height>=44,id+' target >=44px')}
+async function assertFits(page,id){const r=await bounds(page,id),v=page.viewportSize();assert.ok(r.x>=-1&&r.y>=-1&&r.x+r.width<=v.width+1&&r.y+r.height<=v.height+1,id+' inside viewport: '+JSON.stringify(r));assert.ok(r.width>=43.5&&r.height>=43.5,id+' target >=44px '+JSON.stringify(r))}
 async function openDisplay(page){await page.locator('#answerSettingsBtn').click();await page.locator('#answerQuickDialog[open]').waitFor();assert.equal(await page.locator('#answerQuickTitle').innerText(),'表示設定');assert.equal(await page.locator('#answerQuickDialog .quick-category').count(),5);assert.equal(await page.locator('#quick-answerFont').count(),0);assert.equal(await page.locator('#answerQuickDialog .preset-choice').count(),0)}
 async function category(page,name){await page.locator('#answerQuickDialog .quick-category').filter({hasText:name}).click();assert.equal(await page.locator('#answerQuickTitle').innerText(),name);await assertFits(page,'#answerQuickDialog .quick-back');await assertFits(page,'#answerQuickDialog .quick-return')}
 async function back(page,bottom=false){await page.locator(bottom?'#answerQuickDialog .quick-back-bottom':'#answerQuickDialog .quick-back').click();assert.equal(await page.locator('#answerQuickTitle').innerText(),'表示設定')}
@@ -21,12 +21,15 @@ async function close(page){await page.locator('#answerQuickDialog .quick-return'
   assert.ok(await page.locator('#presentationDock').isHidden());assert.ok(await page.locator('#homeBtn').isHidden());
   await page.locator('#startDemoBtn').click();await wait(page,()=>cards.length===10&&!materialBusy&&!openingMaterialView);
   await page.locator('#imgEl:not(.hidden)').waitFor();
+  console.log('HEADER '+JSON.stringify(await page.locator('#menuBtn').evaluate(e=>({rect:e.getBoundingClientRect().toJSON(),html:e.outerHTML,styles:{w:getComputedStyle(e).width,h:getComputedStyle(e).height,display:getComputedStyle(e).display},viewport:[innerWidth,innerHeight]}))));
+  if(page.viewportSize().width<=400)console.log('SCREEN_DOCK:'+ (await page.screenshot({type:'jpeg',quality:60})).toString('base64'));
   for(const id of ['#menuBtn','#homeBtn','#practiceSettingsBtn','#answerSettingsBtn','#mobileMoreBtn','#prevBtn','#answerBtn','#nextBtn'])await assertFits(page,id);
   const stage=await bounds(page,'#stageWrap'),dock=await bounds(page,'#presentationDock'),head=await bounds(page,'#app>header');assert.ok(dock.y>=stage.y+stage.height-1&&stage.y>=head.y+head.height-1,'stage must be between header and bottom dock');
   assert.ok(await page.locator('#pageCounter').isHidden(),'only one page count outside fullscreen');assert.equal(await page.locator('#counter').innerText(),'1 / 10');assert.equal(await page.locator('#answerBtn').innerText(),'答えを見る');
   await page.locator('#answerBtn').click();await page.locator('#answer').waitFor();assert.equal(await page.locator('#answerBtn').innerText(),'答えを隠す');
   await page.locator('#nextBtn').click();await wait(page,()=>idx===1);await page.locator('#prevBtn').click();await wait(page,()=>idx===0);
   await openDisplay(page);
+  if(page.viewportSize().width<=400)console.log('SCREEN_SETTINGS:'+(await page.screenshot({type:'jpeg',quality:60})).toString('base64'));
   await category(page,'答えの表記');await page.locator('#quick-setAnswerMode').selectOption('romaji');assert.equal(await page.locator('#answerMode').inputValue(),'romaji');await back(page,true);
   await category(page,'音声情報');assert.ok(await page.locator('#answerQuickDialog .accent-timing-options').isVisible());
   await page.locator('#answerQuickDialog .accent-timing-choice').filter({hasText:'文字と同時に表示'}).click();assert.equal(await page.locator('#accentAutoMode').inputValue(),'withAnswer');

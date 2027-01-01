@@ -546,106 +546,6 @@ body.learner-mode #answerSettingsBtn{background:#f0edf1;color:var(--accent-stron
 #answerQuickDialog .quick-foot{padding:12px 16px;background:#fff;border-top:1px solid var(--line);flex-shrink:0}
 #answerQuickDialog .quick-foot button{width:100%;min-height:46px;font-weight:650}
 
-/* v0.17.35 – purpose-oriented presentation navigation. */
-body.has-material:not(.a5-pseudo-fullscreen) #app{grid-template-rows:auto minmax(0,1fr) auto}
-body:not(.has-material) #app>header #homeBtn{display:none!important}
-#presentationDock{display:none}
-body.has-material:not(.a5-pseudo-fullscreen) #presentationDock{position:relative;display:grid;grid-template-columns:minmax(0,1fr);gap:7px;background:#fff;padding:8px max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));border-top:1px solid var(--line);z-index:32;min-width:0}
-body.has-material:not(.learner-mode) #app>header,body.has-material.learner-mode #app>header{display:flex;flex-wrap:nowrap;gap:8px;min-height:0;padding:7px max(10px,env(safe-area-inset-right)) 7px max(10px,env(safe-area-inset-left));padding-top:max(7px,env(safe-area-inset-top))}
-body.has-material #app>header .brand-lockup{flex:1 1 0;min-width:0;overflow:hidden;flex-direction:row;align-items:center;gap:6px}
-body.has-material #app>header .esakits-tagline,body.has-material #app>header .brand-divider{display:none}
-body.has-material #app>header .title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
-body.has-material #app>header #counter{flex:none;margin:0!important;min-width:35px;color:var(--muted);font-size:13px}
-body.has-material #app>header #homeBtn{flex:none;min-height:44px;font-size:13px;padding:6px 9px}
-body.has-material #app>header #menuBtn{flex:none}
-body.has-material:not(.a5-pseudo-fullscreen) #pageCounter{display:none}
-body:has(#sidePanel.open) #presentationDock{pointer-events:none;opacity:.55}
-body.has-material #stageWrap:fullscreen #pageCounter,body.a5-pseudo-fullscreen #pageCounter{display:block}
-#presentationDock button{font:inherit;border:0;cursor:pointer;border-radius:11px;min-width:0;min-height:44px;color:var(--text);background:#f2f1f3;font-weight:600;line-height:1.25;padding:8px 9px}
-#presentationDock button:focus-visible,#answerQuickDialog button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-#presentationDock .presentation-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;min-width:0}
-#presentationDock .dock-option{display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;font-size:13px;background:#fff;border:1px solid var(--line);padding:6px 4px}
-#presentationDock .dock-option svg{flex:none;width:19px;height:19px;color:var(--accent-strong)}
-#presentationDock .dock-option span{text-align:left;min-width:0}
-#presentationDock .dock-option small{display:block;max-width:100%;font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
-#presentationDock .dock-option small:empty{display:none}
-#presentationDock .dock-option[aria-expanded=true],#presentationDock .dock-option.active{background:var(--accent-soft);border-color:var(--accent)}
-#presentationDock .answer-mode-wrap{display:none}
-#presentationDock .presentation-navigation{display:grid;grid-template-columns:minmax(65px,1fr) minmax(118px,2.25fr) minmax(65px,1fr);gap:6px;min-width:0}
-#presentationDock .presentation-navigation button{min-height:48px;font-size:15px;white-space:nowrap}
-#presentationDock #answerBtn{background:var(--accent);color:#fff;font-weight:700}
-#presentationDock #answerBtn:hover{background:var(--accent-strong)}
-#presentationDock #nextFormBtn,#presentationDock #accentBtn{grid-row:2;grid-column:1/-1;background:var(--accent-soft);color:var(--accent-strong);min-height:44px}
-#presentationDock #nextFormBtn:not(.hidden):has(+ #accentBtn:not(.dynamic-hidden)){grid-column:1/3}
-#presentationDock #nextFormBtn:not(.hidden)+#accentBtn:not(.dynamic-hidden){grid-column:3}
-#presentationDock #secondaryTools{display:none;position:absolute;bottom:calc(100% + 6px);top:auto;left:auto;right:max(10px,env(safe-area-inset-right));width:min(390px,calc(100% - 20px));max-height:calc(100dvh - 180px);overflow:auto;overscroll-behavior:contain;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:12px;border:1px solid var(--line);border-radius:16px;background:#fff;box-shadow:var(--shadow);z-index:101}
-#presentationDock #secondaryTools.open{display:grid}
-#presentationDock .tools-heading{grid-column:1/-1;margin:0 0 3px;font-size:16px;color:var(--text)}
-#presentationDock #secondaryTools button{width:100%;min-height:46px;height:auto;white-space:normal;font-size:14px}
-#presentationDock #secondaryTools #fullscreenBtn::after{content:none}
-#presentationDock #secondaryTools #toolsSettingsBtn{grid-column:1/-1;background:#fff;border:1px solid var(--line)}
-#presentationDock #secondaryTools #colorModeBtn{display:none}
-body.learner-mode #presentationDock #practiceSettingsBtn{display:none}
-body.learner-mode #presentationDock .answer-mode-wrap{display:block;grid-row:1;grid-column:1}
-body.learner-mode #presentationDock #answerMode{width:100%;height:48px;min-width:0;border:1px solid var(--line);border-radius:10px;padding:4px;font-size:14px}
-body.learner-mode #presentationDock #answerSettingsBtn{grid-column:2;grid-row:1}
-body.learner-mode #presentationDock #mobileMoreBtn{grid-column:3;grid-row:1}
-body.learner-mode #presentationDock #secondaryTools #toolsSettingsBtn{display:none}
-body.learner-mode #presentationDock #secondaryTools #colorModeBtn{display:flex;grid-column:1/-1}
-body.learner-mode #presentationDock .dock-option svg,body.a5-layout-edit #presentationDock #answerSettingsBtn svg{display:none}
-body.a5-layout-edit #presentationDock #answerSettingsBtn{font-size:12px}
-#presentationDock #mobileMoreBtn span{white-space:nowrap}
-body.a5-pseudo-fullscreen #presentationDock{display:none!important}
-body.a5-pseudo-fullscreen #app{grid-template-rows:minmax(0,1fr)}
-@media(max-width:600px){
- body.has-material #app>header .brand-lockup{flex-direction:column;align-items:flex-start;gap:1px}
- body.has-material #app>header .title{font-size:11px;max-width:100%;white-space:nowrap}
- body.has-material #app>header .title .count{display:inline;font-size:10px}
- body.has-material #app>header .esakits-wordmark{font-size:13px}
- #presentationDock .dock-option{font-size:12px}
- #presentationDock .dock-option svg{width:17px;height:17px}
-}
-@media(min-width:900px), (orientation:landscape) and (max-height:550px){
- body.has-material:not(.a5-pseudo-fullscreen) #presentationDock{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:14px}
- #presentationDock .presentation-navigation button{min-height:44px}
- #presentationDock .dock-option{min-height:44px}
-}
-@media(orientation:landscape) and (max-height:550px){#presentationDock #secondaryTools{max-height:calc(100dvh - 120px)}}
-@media(max-width:360px){#presentationDock .dock-option{gap:3px;font-size:12px}#presentationDock .dock-option svg{width:16px;height:16px}}
-/* Modal navigation: settings directory and one category per page. */
-#answerQuickDialog .quick-head{gap:7px;padding:12px 14px;min-height:64px}
-#answerQuickDialog .quick-head h2{flex:1;min-width:0;line-height:1.3;font-size:19px}
-#answerQuickDialog .quick-head .quick-back{flex:none;width:auto;padding:6px 9px;border-radius:10px;min-height:44px;font-size:14px;font-weight:650;background:var(--accent-soft);color:var(--accent-strong)}
-#answerQuickDialog .quick-directory{display:grid;gap:8px}
-#answerQuickDialog .quick-category{display:grid;grid-template-columns:minmax(0,1fr) 20px;gap:7px;align-items:center;text-align:left;padding:15px;border:1px solid #e2dfe3;border-radius:13px;background:#fff;color:var(--text);min-height:64px;width:100%}
-#answerQuickDialog .quick-category strong{display:block;font-size:16px}
-#answerQuickDialog .quick-category small{display:block;color:var(--muted);font-size:12px;font-weight:400;margin-top:3px;line-height:1.4}
-#answerQuickDialog .quick-category .quick-chevron{font-size:23px;color:var(--muted);text-align:center}
-#answerQuickDialog .quick-section{margin:0 0 8px;padding:12px;min-width:0}
-#answerQuickDialog .quick-section:last-child{margin-bottom:0}
-#answerQuickDialog .quick-foot{display:flex;gap:8px}
-#answerQuickDialog .quick-foot .quick-back-bottom{flex:1;min-width:0;background:#eeecef;color:var(--accent-strong)}
-#answerQuickDialog .quick-foot .quick-return{flex:1.35;min-width:0}
-#answerQuickDialog .quick-section .quick-full-button{width:100%;min-height:44px;margin-top:8px;background:#f0edf1;color:var(--accent-strong);font-weight:650}
-#answerQuickDialog .quick-font-advanced{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
-#answerQuickDialog .quick-font-advanced summary{font-size:14px;font-weight:650;cursor:pointer;min-height:36px;line-height:1.5}
-#answerQuickDialog .quick-font-advanced .font-actions{grid-template-columns:minmax(0,1fr)}
-#answerQuickDialog .quick-font-advanced .font-actions button{font-size:14px;min-height:44px;background:#f0edf1}
-#answerQuickDialog .quick-font-advanced #customFontName{min-height:44px;font-size:16px}
-#answerQuickDialog .quick-font-advanced #fontSearch{font-size:16px}
-#answerQuickDialog .quick-font-advanced .font-status{font-size:12px}
-#answerQuickDialog .preset-choice strong{font-size:14px;overflow-wrap:anywhere}
-#answerQuickDialog .preset-choice{min-height:76px}
-#answerQuickDialog .quick-current{font-size:13px;color:var(--accent-strong);font-weight:650;margin:0 0 10px}
-#answerQuickDialog .quick-context{font-size:13px;color:var(--muted);line-height:1.6;margin:0 0 10px}
-#answerQuickDialog .quick-row{min-height:42px}
-#answerQuickDialog .quick-row select{font-size:16px}
-#answerQuickDialog .quick-row label{line-height:1.4}
-#answerQuickDialog .quick-section h3{font-size:16px}
-#a5VocabDialog .a5ve-manage{margin-left:auto;font-size:13px;min-height:44px;padding:7px 10px;white-space:nowrap}
-
-
-#answerQuickDialog [hidden],#materialMenuBtn[hidden],#learnerModeBtn[hidden],#a5VocabDialog .a5ve-manage[hidden]{display:none!important}
 </style>
 <link rel="stylesheet" href="a5-vocab-editor.css?v=0.16.0"><script src="a5-ruby.js"></script><script src="a5-form-settings.js?v=0.16.2"></script><style>.start-credits{width:100%;box-sizing:border-box;text-align:center;color:var(--muted,#69666d);font-size:13px;line-height:1.55;padding:10px 6px 4px;border-top:1px solid #dedbe0}.start-credits p{margin:0}.start-credits nav{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;margin-top:7px}.start-credits a{color:var(--accent,#70546e);text-decoration:underline;text-underline-offset:3px}.start-credits nav a{display:inline-flex;align-items:center;min-height:28px}@media(max-width:620px){.start-credits{font-size:12px;padding-top:8px}.start-credits nav{gap:2px 12px}}</style><style id="a5-separate-start-actions">
 .material-start-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
@@ -880,7 +780,109 @@ body.learner-mode #homeBtn,body:not(.has-material) #panelHomeBtn{display:none!im
 body.has-material #sidePanel #backToPresentationWrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
 #panelHomeBtn{min-height:48px;border:1px solid var(--line);background:#fff;color:var(--accent-strong);font-weight:650}
 #homeBtn:focus-visible,#panelHomeBtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-</style></head>
+</style><style id="a5-presentation-reorg-v01735">
+/* v0.17.35 – purpose-oriented presentation navigation. */
+body.has-material:not(.a5-pseudo-fullscreen) #app{grid-template-rows:auto minmax(0,1fr) auto}
+body:not(.has-material) #app>header #homeBtn{display:none!important}
+#presentationDock{display:none}
+body.has-material:not(.a5-pseudo-fullscreen) #presentationDock{position:relative;display:grid;grid-template-columns:minmax(0,1fr);gap:7px;background:#fff;padding:8px max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));border-top:1px solid var(--line);z-index:32;min-width:0}
+body.has-material:not(.learner-mode) #app>header,body.has-material.learner-mode #app>header{display:flex;flex-wrap:nowrap;gap:8px;min-height:0;padding:7px max(10px,env(safe-area-inset-right)) 7px max(10px,env(safe-area-inset-left));padding-top:max(7px,env(safe-area-inset-top))}
+body.has-material #app>header .brand-lockup{flex:1 1 0;min-width:0;overflow:hidden;flex-direction:row;align-items:center;gap:6px}
+body.has-material #app>header .esakits-tagline,body.has-material #app>header .brand-divider{display:none}
+body.has-material #app>header .title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
+body.has-material #app>header #counter{flex:none;margin:0!important;min-width:35px;color:var(--muted);font-size:13px}
+body.has-material #app>header #homeBtn{flex:none;min-width:44px;min-height:44px;height:44px;align-self:center;font-size:13px;padding:6px 9px}
+body.has-material #app>header #menuBtn{flex:none;min-width:44px;min-height:44px;height:44px;align-self:center}
+body.has-material:not(.a5-pseudo-fullscreen) #pageCounter{display:none}
+body:has(#sidePanel.open) #presentationDock{pointer-events:none;opacity:.55}
+body.has-material #stageWrap:fullscreen #pageCounter,body.a5-pseudo-fullscreen #pageCounter{display:block}
+#presentationDock button{font:inherit;border:0;cursor:pointer;border-radius:11px;min-width:0;min-height:44px;color:var(--text);background:#f2f1f3;font-weight:600;line-height:1.25;padding:8px 9px}
+#presentationDock button:focus-visible,#answerQuickDialog button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#presentationDock .presentation-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;min-width:0}
+#presentationDock .dock-option{display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;font-size:13px;background:#fff;border:1px solid var(--line);padding:6px 4px}
+#presentationDock .dock-option svg{flex:none;width:19px;height:19px;color:var(--accent-strong)}
+#presentationDock .dock-option span{text-align:left;min-width:0}
+#presentationDock .dock-option small{display:block;max-width:100%;font-size:10px;font-weight:400;color:var(--muted);white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#presentationDock .dock-option small:empty{display:none}
+#presentationDock .dock-option[aria-expanded=true],#presentationDock .dock-option.active{background:var(--accent-soft);border-color:var(--accent)}
+#presentationDock .answer-mode-wrap{display:none}
+#presentationDock .presentation-navigation{display:grid;grid-template-columns:minmax(65px,1fr) minmax(118px,2.25fr) minmax(65px,1fr);gap:6px;min-width:0}
+#presentationDock .presentation-navigation button{min-height:48px;font-size:15px;white-space:nowrap}
+#presentationDock #answerBtn{background:var(--accent);color:#fff;font-weight:700}
+#presentationDock #answerBtn:hover{background:var(--accent-strong)}
+#presentationDock #nextFormBtn,#presentationDock #accentBtn{grid-row:2;grid-column:1/-1;background:var(--accent-soft);color:var(--accent-strong);min-height:44px}
+#presentationDock #nextFormBtn:not(.hidden):has(+ #accentBtn:not(.dynamic-hidden)){grid-column:1/3}
+#presentationDock #nextFormBtn:not(.hidden)+#accentBtn:not(.dynamic-hidden){grid-column:3}
+#presentationDock #secondaryTools{display:none;position:absolute;bottom:calc(100% + 6px);top:auto;left:auto;right:max(10px,env(safe-area-inset-right));width:min(390px,calc(100% - 20px));max-height:calc(100dvh - 180px);overflow:auto;overscroll-behavior:contain;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:12px;border:1px solid var(--line);border-radius:16px;background:#fff;box-shadow:var(--shadow);z-index:101}
+#presentationDock #secondaryTools.open{display:grid}
+#presentationDock .tools-heading{grid-column:1/-1;margin:0 0 3px;font-size:16px;color:var(--text)}
+#presentationDock #secondaryTools button{width:100%;min-height:46px;height:auto;white-space:normal;font-size:14px}
+#presentationDock #secondaryTools #fullscreenBtn::after{content:none}
+#presentationDock #secondaryTools #toolsSettingsBtn{grid-column:1/-1;background:#fff;border:1px solid var(--line)}
+#presentationDock #secondaryTools #colorModeBtn{display:none}
+body.learner-mode #presentationDock #practiceSettingsBtn{display:none}
+body.learner-mode #presentationDock .answer-mode-wrap{display:block;grid-row:1;grid-column:1}
+body.learner-mode #presentationDock #answerMode{width:100%;height:48px;min-width:0;border:1px solid var(--line);border-radius:10px;padding:4px;font-size:14px}
+body.learner-mode #presentationDock #answerSettingsBtn{grid-column:2;grid-row:1}
+body.learner-mode #presentationDock #mobileMoreBtn{grid-column:3;grid-row:1}
+body.learner-mode #presentationDock #secondaryTools #toolsSettingsBtn{display:none}
+body.learner-mode #presentationDock #secondaryTools #colorModeBtn{display:flex;grid-column:1/-1}
+body.learner-mode #presentationDock .dock-option svg,body.a5-layout-edit #presentationDock #answerSettingsBtn svg{display:none}
+body.a5-layout-edit #presentationDock #answerSettingsBtn{font-size:12px}
+#presentationDock #mobileMoreBtn span{white-space:nowrap}
+body.a5-pseudo-fullscreen #presentationDock{display:none!important}
+body.a5-pseudo-fullscreen #app{grid-template-rows:minmax(0,1fr)}
+@media(max-width:600px){
+ body.has-material #app>header .brand-lockup{flex-direction:column;align-items:flex-start;gap:1px}
+ body.has-material #app>header .title{font-size:11px;max-width:100%;white-space:nowrap}
+ body.has-material #app>header .title .count{display:inline;font-size:10px}
+ body.has-material #app>header .esakits-wordmark{font-size:13px}
+ #presentationDock .dock-option{font-size:12px}
+ #presentationDock .dock-option svg{width:17px;height:17px}
+}
+@media(min-width:900px), (orientation:landscape) and (max-height:550px){
+ body.has-material:not(.a5-pseudo-fullscreen) #presentationDock{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:14px}
+ #presentationDock .presentation-navigation button{min-height:44px}
+ #presentationDock .dock-option{min-height:44px}
+}
+@media(orientation:landscape) and (max-height:550px){#presentationDock #secondaryTools{max-height:calc(100dvh - 120px)}}
+@media(max-width:360px){#presentationDock .dock-option{gap:3px;font-size:12px}#presentationDock .dock-option svg{width:16px;height:16px}}
+/* Modal navigation: settings directory and one category per page. */
+#answerQuickDialog .quick-head{gap:7px;padding:12px 14px;min-height:64px}
+#answerQuickDialog .quick-head h2{flex:1;min-width:0;line-height:1.3;font-size:19px}
+#answerQuickDialog .quick-head .quick-back{flex:none;width:auto;padding:6px 9px;border-radius:10px;min-height:44px;font-size:14px;font-weight:650;background:var(--accent-soft);color:var(--accent-strong)}
+#answerQuickDialog .quick-directory{display:grid;gap:8px}
+#answerQuickDialog .quick-category{display:grid;grid-template-columns:minmax(0,1fr) 20px;gap:7px;align-items:center;text-align:left;padding:15px;border:1px solid #e2dfe3;border-radius:13px;background:#fff;color:var(--text);min-height:64px;width:100%}
+#answerQuickDialog .quick-category strong{display:block;font-size:16px}
+#answerQuickDialog .quick-category small{display:block;color:var(--muted);font-size:12px;font-weight:400;margin-top:3px;line-height:1.4}
+#answerQuickDialog .quick-category .quick-chevron{font-size:23px;color:var(--muted);text-align:center}
+#answerQuickDialog .quick-section{margin:0 0 8px;padding:12px;min-width:0}
+#answerQuickDialog .quick-section:last-child{margin-bottom:0}
+#answerQuickDialog .quick-foot{display:flex;gap:8px}
+#answerQuickDialog .quick-foot .quick-back-bottom{flex:1;min-width:0;background:#eeecef;color:var(--accent-strong)}
+#answerQuickDialog .quick-foot .quick-return{flex:1.35;min-width:0}
+#answerQuickDialog .quick-section .quick-full-button{width:100%;min-height:44px;margin-top:8px;background:#f0edf1;color:var(--accent-strong);font-weight:650}
+#answerQuickDialog .quick-font-advanced{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+#answerQuickDialog .quick-font-advanced summary{font-size:14px;font-weight:650;cursor:pointer;min-height:36px;line-height:1.5}
+#answerQuickDialog .quick-font-advanced .font-actions{grid-template-columns:minmax(0,1fr)}
+#answerQuickDialog .quick-font-advanced .font-actions button{font-size:14px;min-height:44px;background:#f0edf1}
+#answerQuickDialog .quick-font-advanced #customFontName{min-height:44px;font-size:16px}
+#answerQuickDialog .quick-font-advanced #fontSearch{font-size:16px}
+#answerQuickDialog .quick-font-advanced .font-status{font-size:12px}
+#answerQuickDialog .preset-choice strong{font-size:14px;overflow-wrap:anywhere}
+#answerQuickDialog .preset-choice{min-height:76px}
+#answerQuickDialog .quick-current{font-size:13px;color:var(--accent-strong);font-weight:650;margin:0 0 10px}
+#answerQuickDialog .quick-context{font-size:13px;color:var(--muted);line-height:1.6;margin:0 0 10px}
+#answerQuickDialog .quick-row{min-height:42px}
+#answerQuickDialog .quick-row select{font-size:16px}
+#answerQuickDialog .quick-row label{line-height:1.4}
+#answerQuickDialog .quick-section h3{font-size:16px}
+#a5VocabDialog .a5ve-manage{margin-left:auto;font-size:13px;min-height:44px;padding:7px 10px;white-space:nowrap}
+
+
+#answerQuickDialog [hidden],#materialMenuBtn[hidden],#learnerModeBtn[hidden],#a5VocabDialog .a5ve-manage[hidden]{display:none!important}
+</style>
+</head>
 <body>
 <dialog id="openMaterialDialog" aria-labelledby="openMaterialTitle">
 <header><h2 id="openMaterialTitle">教材を開く</h2><button id="openMaterialManage" class="a5ve-soft" type="button">管理</button><button id="openMaterialClose" class="a5ve-soft" type="button" aria-label="閉じる">×</button></header>
