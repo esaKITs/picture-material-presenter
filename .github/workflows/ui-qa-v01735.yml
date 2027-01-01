@@ -1,0 +1,58 @@
+name: Presentation UI and romaji QA v0.17.35
+on:
+  push:
+    branches: [qa-v01735]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    name: UI QA ${{ matrix.profile }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [chromium, iphone, ipad, iphone-landscape]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Assemble exact candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir _qa
+          cat .payload_v011_seo_name/part{00..11} | base64 --decode | gzip --decompress > _qa/index.html
+          for version in 0.15.{2..9} 0.16.{0..2} 0.16.{8..9} 0.17.{0..30} 0.17.32 0.17.33 0.17.34 0.17.35; do
+            cp -a release/v"$version"/. _qa/
+          done
+          cat release/v0.15.2-matrix/part{00,01} > _qa/a5-morph-matrix.bin.gz
+          (cd _qa && sha256sum --check --strict ../release/v0.17.35.sha256)
+          node tests/demo-image-v01730.cjs _qa
+      - name: Install Playwright
+        shell: bash
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk
+          npm install --prefix "$RUNNER_TEMP/a5-qa" --no-save --no-package-lock playwright@1.56.1
+          if [ "${{ matrix.profile }}" != chromium ]; then
+            "$RUNNER_TEMP/a5-qa/node_modules/.bin/playwright" install --with-deps webkit
+          elif ! command -v google-chrome >/dev/null; then
+            "$RUNNER_TEMP/a5-qa/node_modules/.bin/playwright" install --with-deps chromium
+          fi
+      - name: Verify real presentation operations
+        shell: bash
+        env:
+          PROFILE: ${{ matrix.profile }}
+        run: |
+          set -euo pipefail
+          export NODE_PATH="$RUNNER_TEMP/a5-qa/node_modules"
+          export A5_CHROME="$(command -v google-chrome || true)"
+          node tests/ui-reorg-v01735.cjs _qa "$PROFILE"
+          if [ "$PROFILE" = chromium ] || [ "$PROFILE" = iphone ]; then
+            node tests/romaji-geometry-v01735.cjs _qa "$PROFILE"
+          fi
+          if [ "$PROFILE" = chromium ]; then
+            node tests/sample-devoice-v01732.cjs _qa
+            node tests/learner-browser-v01735.cjs _qa
+            node tests/output-browser-v01735.cjs _qa
+            node tests/release-readiness-v01735.cjs _qa
+          fi

@@ -327,6 +327,11 @@ jobs:
           cp -a release/v0.17.34/. _site/check-v01734/
           (cd _site/check-v01734 && sha256sum --check --strict ../../release/v0.17.34.sha256)
           node tests/demo-image-v01730.cjs _site/check-v01734
+          # UI reorganization: publish as a separate preview; do not replace the official root.
+          cp -a _site/check-v01734 _site/check-v01735
+          cp -a release/v0.17.35/. _site/check-v01735/
+          (cd _site/check-v01735 && sha256sum --check --strict ../../release/v0.17.35.sha256)
+          node tests/demo-image-v01730.cjs _site/check-v01735
           touch _site/.nojekyll
 
       - name: Promote the exact verified v0.17.34 build to the public root
@@ -374,6 +379,20 @@ jobs:
           node tests/sample-devoice-v01732.cjs _site
           node tests/pdf-tag-v01733.cjs _site
           node tests/storage-media-v01733.cjs _site
+
+      - name: Verify v0.17.35 preview navigation, romaji geometry, and actual learner and output files
+        shell: bash
+        run: |
+          set -euo pipefail
+          export NODE_PATH="$RUNNER_TEMP/a5-browser-test/node_modules"
+          export A5_CHROME="$(command -v google-chrome || true)"
+          node tests/ui-reorg-v01735.cjs _site/check-v01735 chromium
+          node tests/romaji-geometry-v01735.cjs _site/check-v01735 chromium
+          node tests/learner-browser-v01735.cjs _site/check-v01735
+          node tests/output-browser-v01735.cjs _site/check-v01735
+          node tests/release-readiness-v01735.cjs _site/check-v01735
+          (cd _site/check-v01735 && sha256sum --check --strict ../../release/v0.17.35.sha256)
+          (cd _site && sha256sum --check --strict ../release/v0.17.34.sha256)
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
