@@ -329,7 +329,30 @@ jobs:
           node tests/demo-image-v01730.cjs _site/check-v01734
           touch _site/.nojekyll
 
-      - name: Test the v0.17.34 home navigation, quiz, print, PowerPoint, learner UI, editor, materials and autosave in Chromium
+      - name: Promote the exact verified v0.17.34 build to the public root
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir _public
+          cp -a _site/check-v01734/. _public/
+          (cd _public && sha256sum --check --strict ../release/v0.17.34.sha256)
+          diff -qr _site/check-v01734 _public
+          grep -qF '<link rel="canonical" href="https://esakits.github.io/picture-material-presenter/">' _public/index.html
+          if grep -Ei '<meta[^>]*robots[^>]*noindex' _public/index.html; then exit 1; fi
+          test -s _public/learner.html
+          test -s _public/manifest.webmanifest
+          test -s _public/a5-unidic-lexical.json.gz
+          test -s _public/a5-pptx-template.pptx
+          # Preserve every existing versioned preview URL without overlaying stale root files.
+          mv _site/preview _public/
+          for preview in _site/check-v*; do mv "$preview" _public/; done
+          touch _public/.nojekyll
+          mv _site _previous_root
+          mv _public _site
+          cmp _site/index.html _site/check-v01734/index.html
+          node tests/demo-image-v01730.cjs _site
+
+      - name: Test the public v0.17.34 home navigation, quiz, print, PowerPoint, learner UI, editor, materials and autosave in Chromium
         shell: bash
         run: |
           set -euo pipefail
@@ -340,17 +363,17 @@ jobs:
           else
             "$RUNNER_TEMP/a5-browser-test/node_modules/.bin/playwright" install chromium
           fi
-          node tests/home-browser-v01729.cjs _site/check-v01734
-          node tests/output-browser-v01728.cjs _site/check-v01734
-          node tests/learner-browser-v01727.cjs _site/check-v01734
-          node tests/predicates-browser-v01721.cjs _site/check-v01734
-          node tests/ui-browser-v01722.cjs _site/check-v01734
-          node tests/release-readiness-v01734.cjs _site/check-v01734
-          node tests/autosave-browser-v01724.cjs _site/check-v01734
-          node tests/demo-browser-v01730.cjs _site/check-v01734
-          node tests/sample-devoice-v01732.cjs _site/check-v01734
-          node tests/pdf-tag-v01733.cjs _site/check-v01734
-          node tests/storage-media-v01733.cjs _site/check-v01734
+          node tests/home-browser-v01729.cjs _site
+          node tests/output-browser-v01728.cjs _site
+          node tests/learner-browser-v01727.cjs _site
+          node tests/predicates-browser-v01721.cjs _site
+          node tests/ui-browser-v01722.cjs _site
+          node tests/release-readiness-v01734.cjs _site
+          node tests/autosave-browser-v01724.cjs _site
+          node tests/demo-browser-v01730.cjs _site
+          node tests/sample-devoice-v01732.cjs _site
+          node tests/pdf-tag-v01733.cjs _site
+          node tests/storage-media-v01733.cjs _site
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3

@@ -23,7 +23,7 @@ PDF display is loaded at runtime from jsDelivr.
 
 ## UniDic
 
-A-5 v0.14.0 bundles derived lexical, pronunciation, POS and accent indexes from UniDic Lite 1.0.8. The original copyright and BSD notice are maintained in [UniDic-LICENSE.txt](release/v0.14.0/licenses/UniDic-LICENSE.txt) and the [data notice](release/v0.14.0/licenses/A5-READING-NOTICE.txt). Additional official lex.csv import is optional.
+A-5 bundles derived lexical, pronunciation, POS and accent indexes from UniDic Lite 1.0.8. The original copyright and BSD notice are maintained in [UniDic-LICENSE.txt](release/v0.15.2/licenses/UniDic-LICENSE.txt) and the [data notice](release/v0.15.2/licenses/A5-READING-NOTICE.txt). Additional official lex.csv import is optional.
 
 - Official site: https://clrd.ninjal.ac.jp/unidic/
 

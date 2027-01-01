@@ -6,5 +6,6 @@ authors:
   - family-names: "Esaki"
     given-names: "Tetsuya"
     affiliation: "University of Yamanashi"
-version: "0.15.7"
+version: "0.17.34"
+date-released: "2027-01-01"
 url: "https://esakits.github.io/picture-material-presenter/"
