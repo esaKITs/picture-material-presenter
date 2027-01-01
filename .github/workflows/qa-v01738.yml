@@ -1,0 +1,52 @@
+name: Workspace UI QA v0.17.38
+on:
+  push:
+    branches: [qa-v01738]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    name: Workbench ${{ matrix.profile }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [chromium, iphone, iphone-landscape]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Assemble exact candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir _qa
+          cat .payload_v011_seo_name/part{00..11} | base64 --decode | gzip --decompress > _qa/index.html
+          for version in 0.15.{2..9} 0.16.{0..2} 0.16.{8..9} 0.17.{0..30} 0.17.32 0.17.33 0.17.34 0.17.35 0.17.36 0.17.37 0.17.38; do
+            cp -a release/v"$version"/. _qa/
+          done
+          cat release/v0.15.2-matrix/part{00,01} > _qa/a5-morph-matrix.bin.gz
+          (cd _qa && sha256sum --check --strict ../release/v0.17.38.sha256)
+      - name: Install Playwright
+        shell: bash
+        run: |
+          npm install --prefix "$RUNNER_TEMP/a5-qa" --no-save --no-package-lock playwright@1.56.1
+          if [ "${{ matrix.profile }}" != chromium ]; then
+            "$RUNNER_TEMP/a5-qa/node_modules/.bin/playwright" install --with-deps webkit
+          elif ! command -v google-chrome >/dev/null; then
+            "$RUNNER_TEMP/a5-qa/node_modules/.bin/playwright" install --with-deps chromium
+          fi
+      - name: Verify workspace and teaching modes
+        shell: bash
+        env:
+          PROFILE: ${{ matrix.profile }}
+        run: |
+          set -euo pipefail
+          export NODE_PATH="$RUNNER_TEMP/a5-qa/node_modules"
+          export A5_CHROME="$(command -v google-chrome || true)"
+          if [ "$PROFILE" != "iphone-landscape" ]; then node tests/pptx-home-v01738.cjs _qa "$PROFILE"; fi
+          node tests/pitch-height-labels-v01737.cjs _qa "$PROFILE"
+          node tests/workspace-v01738.cjs _qa "$PROFILE"
+          if [ "$PROFILE" != "iphone-landscape" ]; then
+            node tests/romaji-geometry-v01736.cjs _qa "$PROFILE"
+          fi
