@@ -2895,8 +2895,9 @@ function quizSelection(){
   const count=$('quizCount').value==='all'?eligible.length:Math.min(10,eligible.length);
   return {available,eligible,count,missing:active.length-images.length};
 }
-let quizBusy=false;
+let quizBusy=false,quizMaterialKey='';
 function updateQuizStatus(){
+  const materialKey=currentMaterialIds.join('|');if(quizMaterialKey!==materialKey){quizMaterialKey=materialKey;$('quizProtection').value='protect';$('quizCredit').value='';}
   const {available,eligible,count,missing}=quizSelection();
   $('quizChooseCards').textContent='問題を選ぶ（'+eligible.length+' / '+available.length+'）';
   $('quizChooseCards').disabled=quizBusy||!available.length;
