@@ -1,0 +1,92 @@
+/* Teacher workbench and teaching mode: original esaKITs palette. */
+#a5WorkspaceNav,#a5WorkCards,#a5WorkInspector,#a5WorkFooter,#a5PresentExit,#a5WorkTitle,#a5ModeStatus,#a5PresentEdit{display:none}
+body.a5-working:not(.learner-mode):not(.a5-pseudo-fullscreen).has-material #app>header{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px 10px;padding-bottom:0}
+body.a5-working:not(.learner-mode).has-material #app>header .brand-lockup{grid-column:1;grid-row:1}
+body.a5-working:not(.learner-mode).has-material #app>header #counter{grid-column:3;grid-row:1;justify-self:end}
+body.a5-working:not(.learner-mode).has-material #app>header #menuBtn,body.a5-working:not(.learner-mode).has-material #app>header #homeBtn{display:none!important}
+body.a5-working:not(.learner-mode).has-material #a5ModeStatus{display:block;grid-column:2;grid-row:1;font-size:12px;color:var(--accent-strong);font-weight:700;white-space:nowrap}
+body.a5-working:not(.learner-mode).has-material #a5WorkTitle{display:block;grid-column:1/-1;grid-row:2;font-size:14px;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.a5-working:not(.learner-mode).has-material #a5WorkspaceNav{display:block;grid-column:1/-1;min-width:0}
+#a5WorkTabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;align-items:stretch}
+#a5WorkTabs button{min-height:44px;min-width:0;padding:6px 3px;font-size:13px;white-space:normal;border-radius:8px 8px 0 0;background:#f2f0f3;color:#39323a;font-weight:650;border:1px solid transparent}
+#a5WorkTabs button[aria-pressed=true]{background:var(--accent);color:white}
+#a5WorkRibbon{display:flex;align-items:stretch;gap:6px;padding:6px 0 8px;min-width:0;flex-wrap:wrap;border-top:1px solid var(--line)}
+#a5WorkRibbon button{min-height:44px;flex:1 1 100px;padding:6px 8px;border:1px solid var(--line);background:white;line-height:1.25;font-size:13px;font-weight:600}
+#a5WorkRibbon button.primary{background:var(--accent);color:white}
+#a5WorkRibbon button:hover{background:var(--accent-soft);color:var(--accent-strong)}
+#a5WorkRibbon button.primary:hover{background:var(--accent-strong);color:white}
+body.a5-working.has-material:not(.learner-mode) #presentationDock{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;align-items:center}
+body.a5-working.has-material:not(.learner-mode) #presentationDock .presentation-options,body.a5-working.has-material:not(.learner-mode) #presentationDock #secondaryTools{display:none!important}
+body.a5-working.has-material:not(.learner-mode) #a5WorkFooter{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;min-width:0}
+#a5WorkFooter button{min-height:44px;font-size:13px;white-space:normal}
+#a5WorkFooter #a5PresentCurrent{background:var(--accent);color:white}
+#a5WorkFooter #a5WorkEdit{background:white;border:1px solid var(--line)}
+body.a5-working:not(.learner-mode) #navHint{display:none}
+#a5WorkCards,#a5WorkInspector{position:absolute;top:0;bottom:0;overflow:auto;background:#f8f7f8;z-index:3;padding:10px;overscroll-behavior:contain}
+#a5WorkCards{left:0;width:210px;border-right:1px solid var(--line)}
+#a5WorkInspector{right:0;width:222px;border-left:1px solid var(--line)}
+.a5-work-heading{font-size:14px;font-weight:700;margin:3px 0 10px}
+.a5-work-list{display:grid;gap:6px}
+.a5-work-card{display:grid;grid-template-columns:66px minmax(0,1fr);gap:8px;text-align:left;align-items:center;width:100%;min-height:60px;border:1px solid var(--line);border-radius:10px;background:#fff;padding:6px;color:var(--text)}
+.a5-work-card[aria-current=true]{border:2px solid var(--accent);background:#f2edf2;padding:5px}
+.a5-work-card .a5-work-thumb{width:66px;height:48px;object-fit:contain;border-radius:6px;background:#eeecef;display:grid;place-items:center;font-size:11px;color:var(--muted);overflow:hidden}
+.a5-work-card strong,.a5-work-card small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.4}
+.a5-work-card strong{font-size:13px}.a5-work-card small{font-size:11px;color:var(--muted)}
+#a5WorkInspector dl{margin:0 0 10px;display:grid;gap:4px}
+#a5WorkInspector dt{font-size:12px;color:var(--muted);margin-top:6px}
+#a5WorkInspector dd{margin:0;font-size:15px;font-weight:550;overflow-wrap:anywhere}
+#a5WorkInspector button{width:100%;min-height:44px;border:1px solid var(--line);border-radius:9px;background:white;font-size:13px;margin-top:7px;padding:7px 6px;color:var(--text)}
+#a5WorkInspector .primary{background:var(--accent);color:#fff}
+@media(min-width:900px){
+ body.a5-working.has-material:not(.learner-mode):not(.a5-pseudo-fullscreen) #a5WorkCards{display:block}
+ body.a5-working.has-material:not(.learner-mode):not(.a5-pseudo-fullscreen) #stageWrap{left:210px}
+ body.a5-working.has-material:not(.learner-mode) #a5WorkFooter #a5WorkCardList{display:none}
+ body.a5-working.has-material:not(.learner-mode) #a5WorkFooter{grid-template-columns:1fr 1.25fr}
+}
+@media(min-width:1160px){
+ body.a5-working.has-material:not(.learner-mode):not(.a5-pseudo-fullscreen) #a5WorkInspector{display:block}
+ body.a5-working.has-material:not(.learner-mode):not(.a5-pseudo-fullscreen) #stageWrap{right:222px}
+}
+@media(max-width:899px){
+ body.a5-working.has-material:not(.learner-mode) #presentationDock{grid-template-columns:1fr}
+ #a5WorkTabs{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+ #a5WorkTabs button{border-radius:8px;min-height:42px;font-size:13px}
+ #a5WorkRibbon{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+ #a5WorkRibbon button{min-height:42px;font-size:12px}
+ #a5WorkTitle{font-size:13px}
+}
+@media(orientation:landscape) and (max-height:550px){
+ body.a5-working.has-material:not(.learner-mode) #presentationDock{grid-template-columns:1fr 1fr}
+ #a5WorkTabs{grid-template-columns:repeat(6,minmax(0,1fr))}
+ #a5WorkTabs button{min-height:36px;font-size:11px}
+ #a5WorkRibbon{display:flex;flex-wrap:nowrap;padding:4px 0}
+ #a5WorkRibbon button{min-height:36px;font-size:11px;flex:1;white-space:normal;min-width:0}
+ body.a5-working.has-material:not(.learner-mode) #a5WorkTitle{display:none}
+ #a5WorkFooter button{font-size:11px;min-height:44px}
+}
+body.a5-presenting.has-material:not(.learner-mode) #app>header #homeBtn,body.a5-presenting.has-material:not(.learner-mode) #app>header #menuBtn{display:none!important}
+body.a5-presenting.has-material:not(.learner-mode) #a5ModeStatus{display:block;font-size:13px;font-weight:700;color:var(--accent-strong);white-space:nowrap}
+body.a5-presenting.has-material:not(.learner-mode) #a5PresentExit{display:inline-flex;align-items:center;justify-content:center;background:#fff;border:1px solid var(--line);min-height:44px;font-size:13px;font-weight:650;white-space:nowrap}
+body.a5-presenting.has-material:not(.learner-mode) #a5PresentEdit{display:block;grid-column:1/-1;background:white;border:1px solid var(--line);min-height:44px;color:var(--accent-strong)}
+body.a5-presenting.has-material:not(.learner-mode) #presentationDock .presentation-options{grid-template-columns:repeat(3,minmax(0,1fr))}
+body.learner-mode #a5ModeStatus{display:block;font-size:12px;color:var(--accent-strong);font-weight:650}
+body.learner-mode #a5WorkspaceNav,body.learner-mode #a5WorkFooter,body.learner-mode #a5PresentEdit,body.learner-mode #a5PresentExit{display:none!important}
+body.a5-pseudo-fullscreen #a5WorkCards,body.a5-pseudo-fullscreen #a5WorkInspector{display:none!important}
+body.a5-pseudo-fullscreen #stageWrap,#stageWrap:fullscreen{left:0!important;right:0!important}
+#a5CardPicker,#a5LabelDialog{border:1px solid var(--line);border-radius:16px;padding:0;width:min(94vw,550px);max-height:88dvh;overflow:auto;background:white;color:var(--text)}
+#a5CardPicker::backdrop,#a5LabelDialog::backdrop{background:#0007}
+#a5CardPicker header,#a5LabelDialog header{position:sticky;top:0;height:auto;min-height:60px;background:white;justify-content:space-between;padding:10px 14px}
+#a5CardPicker h2,#a5LabelDialog h2{font-size:17px;margin:0}
+#a5CardPicker .a5-work-list,#a5LabelDialog .a5-label-body{padding:12px}
+#a5CardPicker footer,#a5LabelDialog footer{position:sticky;bottom:0;background:white;padding:9px;border-top:1px solid var(--line)}
+#a5CardPicker footer button,#a5LabelDialog footer button{width:100%;min-height:44px}
+#a5LabelDialog .label-record{display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px;border:1px solid var(--line);padding:9px;border-radius:10px;margin:6px 0;align-items:center}
+#a5LabelDialog .label-record img{width:52px;height:50px;object-fit:contain}
+#a5LabelDialog .label-record input{width:100%;min-height:40px;font-size:16px;border:1px solid var(--line);border-radius:7px;padding:5px 8px}
+#a5LabelDialog .label-record small{display:block;color:var(--muted);overflow-wrap:anywhere;font-size:12px;margin-top:3px}
+#a5LabelDialog .a5-label-actions{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+#a5LabelDialog .a5-label-actions button{background:#f0edf1;min-height:44px;flex:1}
+#learnerPreviewDialog header .preview-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px}
+#learnerPreviewDialog header .preview-actions button{min-height:44px;background:#f3f0f3;font-size:13px}
+#learnerPreviewDialog header strong{font-size:15px;min-width:0;line-height:1.35}
+#a5-root [hidden],#a5CardPicker [hidden],#a5LabelDialog [hidden],#learnerPreviewDialog [hidden]{display:none!important}
