@@ -1,0 +1,41 @@
+name: Final independent browser verification
+on:
+  push:
+    branches: [qa-final-v01730]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    name: WebKit ${{ matrix.profile }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [iphone, ipad-portrait, ipad-landscape]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Assemble identical v0.17.30 without publishing
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p _qa
+          cat .payload_v011_seo_name/part{00..11} | base64 --decode | gzip --decompress > _qa/index.html
+          for version in 0.15.{2..9} 0.16.{0..2} 0.16.{8..9} 0.17.{0..30}; do
+            cp -a release/v"$version"/. _qa/
+          done
+          cat release/v0.15.2-matrix/part{00,01} > _qa/a5-morph-matrix.bin.gz
+          (cd _qa && sha256sum --check --strict ../release/v0.17.30.sha256)
+      - name: Install WebKit browser
+        shell: bash
+        run: |
+          npm install --prefix "$RUNNER_TEMP/a5-qa" --no-save --no-package-lock playwright@1.56.1
+          "$RUNNER_TEMP/a5-qa/node_modules/.bin/playwright" install --with-deps webkit
+      - name: Run real classroom operations in WebKit
+        shell: bash
+        env:
+          PROFILE: ${{ matrix.profile }}
+        run: |
+          export NODE_PATH="$RUNNER_TEMP/a5-qa/node_modules"
+          node tests/final-qa-v01730.cjs _qa "$PROFILE"
