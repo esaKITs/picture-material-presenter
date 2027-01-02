@@ -7,7 +7,7 @@ s=p.read_text()
 assert '0.17.41' in s and 'a5-card-library.js' not in s
 s=s.replace('0.17.41','0.17.42')
 s=s.replace('</head>','<link rel="stylesheet" href="a5-card-library.css?v=0.17.42">\n</head>',1)
-s=s.replace('</body>','<script src="a5-card-library.js?v=0.17.42"></script>\n</body>',1)
+s='<script src="a5-card-library.js?v=0.17.42"></script>\n</body>'.join(s.rsplit('</body>',1))
 # Prevent a versioned preview from being independently indexed.
 s=s.replace('</head>','<meta name="robots" content="noindex,follow">\n</head>',1)
 old="  if(c.type!=='vocab'){if(original)entry.image="
