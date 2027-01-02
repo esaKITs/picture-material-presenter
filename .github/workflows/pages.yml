@@ -39,10 +39,13 @@ jobs:
             ':(exclude)CHANGELOG.md' \
             ':(exclude)release/v0.17.42/**' \
             ':(exclude)release/v0.17.43/**' \
+            ':(exclude)release/v0.17.44/**' \
             ':(exclude)release/v0.17.42.sha256' \
             ':(exclude)release/v0.17.43.sha256' \
+            ':(exclude)release/v0.17.44.sha256' \
             ':(exclude)tests/library-v01742.cjs' \
             ':(exclude)tests/library-v01743.cjs' \
+            ':(exclude)tests/terminology-v01744.cjs' \
             ':(exclude).github/workflows/pages.yml'; then
             echo "retest=false" >> "$GITHUB_OUTPUT"
             echo "Archive source and historical tests match the deployed baseline byte-for-byte; all archive checksums still run. The promoted public build is always tested."
@@ -393,6 +396,9 @@ jobs:
           cp release/v0.17.43/a5-card-library.js release/v0.17.43/a5-card-library.css _site/check-v01743/
           python3 release/v0.17.43/apply.py _site/check-v01743
           (cd _site/check-v01743 && sha256sum --check --strict ../../release/v0.17.43.sha256)
+          cp -a _site/check-v01743 _site/check-v01744
+          python3 release/v0.17.44/apply.py _site/check-v01744
+          (cd _site/check-v01744 && sha256sum --check --strict ../../release/v0.17.44.sha256)
           touch _site/.nojekyll
 
       - name: Promote the exact verified v0.17.41 build to the public root
@@ -510,6 +516,8 @@ jobs:
           export A5_CHROME="$(command -v google-chrome || true)"
           node tests/library-v01742.cjs _site/check-v01742 chromium
           node tests/library-v01743.cjs _site/check-v01743 chromium
+          node tests/library-v01743.cjs _site/check-v01744 chromium
+          node tests/terminology-v01744.cjs _site/check-v01744 chromium
           (cd _site && sha256sum --check --strict ../release/v0.17.41.sha256)
 
       - name: Verify public v0.17.41 protection, editable teacher packages and quiz export
