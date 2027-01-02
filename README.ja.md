@@ -6,7 +6,7 @@
 
 [**Picture Material Presenterを開く**](https://esakits.github.io/picture-material-presenter/) · [English documentation](README.md) · [esaKITsツール一覧](https://esakits.github.io/)
 
-現行公開版：**v0.18.0**（2027年1月3日公開）
+現行公開版：**v0.18.4**（2027年1月3日公開）
 
 Picture Material Presenterは、日本語教育の授業で使用する絵カード、イラスト、PDF、語彙リストを、ブラウザー上で提示・活用するためのツールです。絵と答え、活用形、発音情報の組み合わせごとにPowerPointなどで個別のスライドを作成する代わりに、一つの教材セットを再利用し、授業中に必要な情報を切り替えて提示できます。
 
@@ -89,7 +89,7 @@ esaKITs（Enhanced Smart AI Kits）は、教育・学習・音声学のための
 
 現在の公開版を研究・発表等で引用する場合の記載例：
 
-> Esaki, T. (2027). *Picture Material Presenter by esaKITs* (Version 0.18.0) [Web application]. https://esakits.github.io/picture-material-presenter/
+> Esaki, T. (2027). *Picture Material Presenter by esaKITs* (Version 0.18.4) [Web application]. https://esakits.github.io/picture-material-presenter/
 
 [CITATION.cff](CITATION.cff) と [CHANGELOG.md](CHANGELOG.md) も参照してください。
 

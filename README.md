@@ -6,7 +6,7 @@
 
 [**Open Picture Material Presenter**](https://esakits.github.io/picture-material-presenter/) · [Japanese documentation](README.ja.md) · [esaKITs tools](https://esakits.github.io/)
 
-Current public version: **v0.18.0** (3 January 2027).
+Current public version: **v0.18.4** (3 January 2027).
 
 Picture Material Presenter helps Japanese language teachers turn existing picture cards, illustrations, PDFs and vocabulary lists into interactive classroom materials. Instead of preparing separate PowerPoint slides for every combination of picture, answer, conjugation and pronunciation information, teachers can reuse a single set of materials and control what is displayed during a lesson.
 
@@ -78,7 +78,7 @@ The application is intended to reduce repetitive preparation and support flexibl
 
 Suggested software citation for the currently published version:
 
-> Esaki, T. (2027). *Picture Material Presenter by esaKITs* (Version 0.18.0) [Web application]. https://esakits.github.io/picture-material-presenter/
+> Esaki, T. (2027). *Picture Material Presenter by esaKITs* (Version 0.18.4) [Web application]. https://esakits.github.io/picture-material-presenter/
 
 See [CITATION.cff](CITATION.cff) and [CHANGELOG.md](CHANGELOG.md).
 

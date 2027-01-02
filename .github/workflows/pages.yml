@@ -61,6 +61,7 @@ jobs:
             ':(exclude)tests/noun-extraction-v0183.cjs' \
             ':(exclude)release/v0.18.4/**' \
             ':(exclude)release/v0.18.4.sha256' \
+            ':(exclude)release/v0.18.4-public.sha256' \
             ':(exclude)tests/unidic-v0184.cjs' \
             ':(exclude)tests/noun-extraction-v0184.cjs' \
             ':(exclude).github/workflows/pages.yml'; then
@@ -457,14 +458,17 @@ jobs:
           node tests/unidic-v0184.cjs _site/check-v0184
           touch _site/.nojekyll
 
-      - name: Promote the exact verified v0.18.0 build to the public root
+      - name: Promote verified v0.18.4 to the public root (indexing enabled)
         shell: bash
         run: |
           set -euo pipefail
           mkdir _public
-          cp -a _site/check-v0180/. _public/
-          (cd _public && sha256sum --check --strict ../release/v0.18.0.sha256)
-          diff -qr _site/check-v0180 _public
+          cp -a _site/check-v0184/. _public/
+          (cd _public && sha256sum --check --strict ../release/v0.18.4.sha256)
+          diff -qr _site/check-v0184 _public
+          # The only public/preview difference: retain the production search-index policy.
+          sed -i 's/<meta name="robots" content="noindex,follow">/<meta name="robots" content="index,follow">/' _public/index.html
+          (cd _public && sha256sum --check --strict ../release/v0.18.4-public.sha256)
           grep -qF '<link rel="canonical" href="https://esakits.github.io/picture-material-presenter/">' _public/index.html
           if grep -Ei '<meta[^>]*robots[^>]*noindex' _public/index.html; then exit 1; fi
           test -s _public/learner.html
@@ -477,7 +481,9 @@ jobs:
           touch _public/.nojekyll
           mv _site _previous_root
           mv _public _site
-          cmp _site/index.html _site/check-v0180/index.html
+          sed 's/<meta name="robots" content="noindex,follow">/<meta name="robots" content="index,follow">/' _site/check-v0184/index.html | cmp - _site/index.html
+          test "$(gzip -dc _site/a5-unidic-source.bin.gz | sha256sum | cut -d' ' -f1)" = '0aae215f3eef68254b0160366590e6909263aa14b2fae02b198bdb76783895bd'
+          node tests/unidic-v0184.cjs _site
           node tests/demo-image-v01730.cjs _site
 
       - name: Install browser test dependencies
@@ -491,7 +497,7 @@ jobs:
           else
             "$RUNNER_TEMP/a5-browser-test/node_modules/.bin/playwright" install chromium
           fi
-      - name: Verify v0.18.2 nucleus and pitch clearance in teacher and learner views
+      - name: Verify nucleus, pitch clearance and noun lookup in teacher and learner views
         shell: bash
         run: |
           set -euo pipefail
@@ -500,14 +506,14 @@ jobs:
           node tests/pitch-clearance-v0182.cjs _site/check-v0182 chromium
           node tests/pitch-clearance-v0182.cjs _site/check-v0183 chromium
           node tests/noun-extraction-v0183.cjs _site/check-v0183 chromium
-          node tests/pitch-clearance-v0182.cjs _site/check-v0184 chromium
-          node tests/noun-extraction-v0184.cjs _site/check-v0184 chromium
+          node tests/noun-extraction-v0184.cjs _site chromium
+          node tests/pitch-clearance-v0182.cjs _site chromium
           "$RUNNER_TEMP/a5-browser-test/node_modules/.bin/playwright" install --with-deps webkit
           node tests/pitch-clearance-v0182.cjs _site/check-v0182 webkit
           node tests/pitch-clearance-v0182.cjs _site/check-v0183 webkit
           node tests/noun-extraction-v0183.cjs _site/check-v0183 webkit
-          node tests/pitch-clearance-v0182.cjs _site/check-v0184 webkit
-          node tests/noun-extraction-v0184.cjs _site/check-v0184 webkit
+          node tests/noun-extraction-v0184.cjs _site webkit
+          node tests/pitch-clearance-v0182.cjs _site webkit
       - name: Retest archived v0.17.34 if archived source changed
         if: steps.archive-check.outputs.retest == 'true'
         shell: bash
@@ -540,7 +546,7 @@ jobs:
           node tests/output-browser-v01735.cjs _site/check-v01735
           node tests/release-readiness-v01735.cjs _site/check-v01735
           (cd _site/check-v01735 && sha256sum --check --strict ../../release/v0.17.35.sha256)
-          (cd _site && sha256sum --check --strict ../release/v0.18.0.sha256)
+          (cd _site && sha256sum --check --strict ../release/v0.18.4-public.sha256)
 
       - name: Retest v0.17.36 if archived source changed
         if: steps.archive-check.outputs.retest == 'true'
@@ -552,7 +558,7 @@ jobs:
           node tests/workspace-v01736.cjs _site/check-v01736 chromium
           node tests/romaji-geometry-v01736.cjs _site/check-v01736 chromium
           (cd _site/check-v01736 && sha256sum --check --strict ../../release/v0.17.36.sha256)
-          (cd _site && sha256sum --check --strict ../release/v0.18.0.sha256)
+          (cd _site && sha256sum --check --strict ../release/v0.18.4-public.sha256)
 
       - name: Retest v0.17.37 if archived source changed
         if: steps.archive-check.outputs.retest == 'true'
@@ -565,7 +571,7 @@ jobs:
           node tests/workspace-v01737.cjs _site/check-v01737 chromium
           node tests/romaji-geometry-v01736.cjs _site/check-v01737 chromium
           (cd _site/check-v01737 && sha256sum --check --strict ../../release/v0.17.37.sha256)
-          (cd _site && sha256sum --check --strict ../release/v0.18.0.sha256)
+          (cd _site && sha256sum --check --strict ../release/v0.18.4-public.sha256)
 
       - name: Retest v0.17.38 if archived source changed
         if: steps.archive-check.outputs.retest == 'true'
@@ -579,7 +585,7 @@ jobs:
           node tests/pitch-height-labels-v01737.cjs _site/check-v01738 chromium
           node tests/romaji-geometry-v01736.cjs _site/check-v01738 chromium
           (cd _site/check-v01738 && sha256sum --check --strict ../../release/v0.17.38.sha256)
-          (cd _site && sha256sum --check --strict ../release/v0.18.0.sha256)
+          (cd _site && sha256sum --check --strict ../release/v0.18.4-public.sha256)
 
       - name: Verify card library and terminology on desktop and mobile
         shell: bash
@@ -593,9 +599,9 @@ jobs:
           node tests/terminology-v01744.cjs _site/check-v01744 chromium
           node tests/library-v01743.cjs _site chromium
           node tests/terminology-v01744.cjs _site chromium
-          (cd _site && sha256sum --check --strict ../release/v0.18.0.sha256)
+          (cd _site && sha256sum --check --strict ../release/v0.18.4-public.sha256)
 
-      - name: Verify public v0.18.0 protection, editable teacher packages and quiz export
+      - name: Verify public v0.18.4 protection, editable teacher packages and quiz export
         shell: bash
         run: |
           set -euo pipefail
@@ -604,12 +610,13 @@ jobs:
           node tests/image-protection-v01741.cjs _site chromium
           node tests/google-quiz-v01740.cjs _site
           node tests/quiz-print-v01740.cjs _site chromium
-          node tests/workspace-v0180.cjs _site chromium
+          node tests/workspace-v0180.cjs _site chromium 0.18.4
           node tests/pptx-home-v01740.cjs _site chromium
           node tests/pitch-height-labels-v01737.cjs _site chromium
-          node tests/romaji-geometry-v01736.cjs _site chromium
+          # The historical geometry contract was superseded by the v0.18.2 pitch/nucleus tests above.
+          node tests/romaji-geometry-v01736.cjs _site/check-v0180 chromium
           (cd _site/check-v01741 && sha256sum --check --strict ../../release/v0.17.41.sha256)
-          (cd _site && sha256sum --check --strict ../release/v0.18.0.sha256)
+          (cd _site && sha256sum --check --strict ../release/v0.18.4-public.sha256)
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
