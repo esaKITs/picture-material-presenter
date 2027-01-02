@@ -618,6 +618,32 @@ jobs:
           (cd _site/check-v01741 && sha256sum --check --strict ../../release/v0.17.41.sha256)
           (cd _site && sha256sum --check --strict ../release/v0.18.4-public.sha256)
 
+      - name: Apply stable search title to the public page
+        shell: bash
+        run: |
+          set -euo pipefail
+          # The versioned application and archive checksums remain unchanged.
+          # Only the public HTML title is branding metadata, not a version identifier.
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p = Path("_site/index.html")
+          original = p.read_bytes()
+          title = "<title>絵教材プレゼンター（Picture Material Presenter） | esaKITs</title>".encode("utf-8")
+          pattern = rb"<title>[^<]*</title>"
+          matches = list(re.finditer(pattern, original))
+          assert len(matches) == 1, "Expected exactly one page title"
+          m = matches[0]
+          updated = original[:m.start()] + title + original[m.end():]
+          assert updated.count(title) == 1
+          assert b'<meta name="robots" content="index,follow">' in updated
+          assert b'<link rel="canonical" href="https://esakits.github.io/picture-material-presenter/">' in updated
+          p.write_bytes(updated)
+          assert p.read_bytes() == updated
+          assert updated[:m.start()] + m.group() + updated[m.start()+len(title):] == original
+          print("Verified stable public title; all other HTML bytes unchanged.")
+          PY
+
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
