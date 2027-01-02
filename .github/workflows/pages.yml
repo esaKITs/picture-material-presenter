@@ -59,12 +59,32 @@ jobs:
             ':(exclude)release/v0.18.3/**' \
             ':(exclude)release/v0.18.3.sha256' \
             ':(exclude)tests/noun-extraction-v0183.cjs' \
+            ':(exclude)release/v0.18.4/**' \
+            ':(exclude)release/v0.18.4.sha256' \
+            ':(exclude)tests/unidic-v0184.cjs' \
+            ':(exclude)tests/noun-extraction-v0184.cjs' \
             ':(exclude).github/workflows/pages.yml'; then
             echo "retest=false" >> "$GITHUB_OUTPUT"
             echo "Archive source and historical tests match the deployed baseline byte-for-byte; all archive checksums still run. The promoted public build is always tested."
           else
             echo "retest=true" >> "$GITHUB_OUTPUT"
           fi
+
+      - name: Restore UniDic v0.18.4 search data
+        id: unidic-cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/a5-unidic-v0184
+          key: a5-unidic-v0184-${{ hashFiles('release/v0.18.4/build-unidic.py') }}-70793cacda81b403eda71736cc180f3144303623755a612b13e1dffeb6554591
+      - name: Rebuild search data from the original UniDic archive
+        if: steps.unidic-cache.outputs.cache-hit != 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/a5-unidic-v0184"
+          curl --fail --location --retry 2 "https://clrd.ninjal.ac.jp/unidic_archive/cwj/2.1.2/unidic-mecab_kana-accent-2.1.2_src.zip" -o "$RUNNER_TEMP/unidic-v0184.zip"
+          echo "70793cacda81b403eda71736cc180f3144303623755a612b13e1dffeb6554591  $RUNNER_TEMP/unidic-v0184.zip" | sha256sum --check --strict
+          python3 release/v0.18.4/build-unidic.py "$RUNNER_TEMP/unidic-v0184.zip" "$RUNNER_TEMP/a5-unidic-v0184/a5-unidic-source.bin.gz"
 
       - name: Prepare archived v0.11.0 preview and verified v0.15.7
         shell: bash
@@ -429,6 +449,12 @@ jobs:
           cp -a _site/check-v0182 _site/check-v0183
           python3 release/v0.18.3/apply.py _site/check-v0183
           (cd _site/check-v0183 && sha256sum --check --strict ../../release/v0.18.3.sha256)
+          cp -a _site/check-v0183 _site/check-v0184
+          python3 release/v0.18.4/apply.py _site/check-v0184
+          cp "$RUNNER_TEMP/a5-unidic-v0184/"{a5-unidic-source.bin.gz,UNIDIC-BSD.txt,unidic-index-manifest.json} _site/check-v0184/
+          (cd _site/check-v0184 && sha256sum --check --strict ../../release/v0.18.4.sha256)
+          test "$(gzip -dc _site/check-v0184/a5-unidic-source.bin.gz | sha256sum | cut -d' ' -f1)" = '0aae215f3eef68254b0160366590e6909263aa14b2fae02b198bdb76783895bd'
+          node tests/unidic-v0184.cjs _site/check-v0184
           touch _site/.nojekyll
 
       - name: Promote the exact verified v0.18.0 build to the public root
@@ -474,10 +500,14 @@ jobs:
           node tests/pitch-clearance-v0182.cjs _site/check-v0182 chromium
           node tests/pitch-clearance-v0182.cjs _site/check-v0183 chromium
           node tests/noun-extraction-v0183.cjs _site/check-v0183 chromium
+          node tests/pitch-clearance-v0182.cjs _site/check-v0184 chromium
+          node tests/noun-extraction-v0184.cjs _site/check-v0184 chromium
           "$RUNNER_TEMP/a5-browser-test/node_modules/.bin/playwright" install --with-deps webkit
           node tests/pitch-clearance-v0182.cjs _site/check-v0182 webkit
           node tests/pitch-clearance-v0182.cjs _site/check-v0183 webkit
           node tests/noun-extraction-v0183.cjs _site/check-v0183 webkit
+          node tests/pitch-clearance-v0182.cjs _site/check-v0184 webkit
+          node tests/noun-extraction-v0184.cjs _site/check-v0184 webkit
       - name: Retest archived v0.17.34 if archived source changed
         if: steps.archive-check.outputs.retest == 'true'
         shell: bash

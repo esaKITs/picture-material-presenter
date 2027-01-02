@@ -1,0 +1,139 @@
+--- a5-reading.js
++++ a5-reading.js
+@@ -181,7 +181,7 @@
+  return null;
+ }
+ function barePos(word,r){return [...new Set([...(posData.exact[word+'\t'+r]||[]),...lexicalRows(word).filter(v=>v[0]===r).flatMap(v=>v[2])])]}
+-function baseAccent(word,r,pos){return inflectionAccent[word+'\t'+r+'\t'+pos+'\t'+r]||accentData.predicateExact?.[word+'\t'+r+'\t'+pos]||unique(lexicalRows(word).filter(v=>v[0]===r&&v[2].includes(pos)).flatMap(v=>v[3]));}
++function baseAccent(word,r,pos){return window.A5UniDic.evidence(word,r,pos,true)?.values||[];}
+ const naEndings={dictionary:'',masu:'です',te:'で',nai:'じゃない',ta:'だった',negativePast:'じゃなかった',politePast:'でした',politeNegative:'じゃありません',politeNegativePast:'じゃありませんでした',conditionalBa:'なら',conditionalTara:'だったら',adnominal:'な',renyou:'に'};
+ function nominalTail(s){
+  const m=norm(s).match(/^(.*?)(じゃありませんでした|ではありませんでした|じゃなかったです|ではなかったです|じゃありません|ではありません|じゃないです|ではないです|じゃなかった|ではなかった|じゃない|ではない|だったら|でした|だった|です|なら|だ|な|で|に)$/);
+@@ -541,7 +541,7 @@
+  const bytes=await response.arrayBuffer();const magic=new Uint8Array(bytes,0,Math.min(2,bytes.byteLength));if(magic[0]!==31||magic[1]!==139)return JSON.parse(new TextDecoder().decode(bytes));const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+  return JSON.parse(await new Response(stream).text());
+ }
+-function load(){return promise??=(Promise.all([...['a5-reading-data.json','a5-pronunciations.json','a5-accent.json','a5-pos.json','a5-inflection-accent.json'].map(p=>fetch(p).then(r=>{if(!r.ok)throw Error('辞書を読み込めません');return r.json()})),loadLexical(),window.A5Morph?.load().catch(e=>{console.warn('形態素辞書を読み込めません',e);return false})]).then(([d,l,a,p,i,f])=>init(d,l,a,p,i,f)).catch(e=>{promise=null;throw e}))}
++function load(){return promise??=(Promise.all([...['a5-reading-data.json','a5-pronunciations.json','a5-accent.json','a5-pos.json','a5-inflection-accent.json'].map(p=>fetch(p).then(r=>{if(!r.ok)throw Error('辞書を読み込めません');return r.json()})),loadLexical(),window.A5UniDic.load(),window.A5Morph?.load().catch(e=>{console.warn('形態素辞書を読み込めません',e);return false})]).then(([d,l,a,p,i,f])=>init(d,l,a,p,i,f)).catch(e=>{promise=null;throw e}))}
+ function lexicalRows(s){const k=norm(s);if(Object.hasOwn(supplemental,k))return [supplemental[k]];return Object.hasOwn(lexical,k)?lexical[k]:[]}
+ // Exact written-form candidates only; never infer an intended reading from meaning.
+ function readingCandidates(s){
+@@ -625,7 +625,7 @@
+    (kana(opt.display)?accentData.groupReading?.[opt.base]:[])||[];
+  if(group.length!==1||!['I','II'].includes(group[0]))return null;
+  let aa=opt.baseValues?.length?opt.baseValues:baseAccent(opt.display,opt.base,'動詞');
+- if(!aa.length&&kana(opt.display))aa=accentData.predicateReading?.[opt.base+'\t動詞']||[];
++ 
+  if(!aa.length)return null;
+  const forms=opt.forms.filter(f=>f.reading===reading);
+  // The same reading may represent more than one form; do not override it
+@@ -674,7 +674,7 @@
+ function regularAdjectiveAccent(opt,reading){
+  if(!opt.forms?.some(f=>f.reading===reading)||reading===opt.base)return null;
+  let aa=opt.baseValues?.length?opt.baseValues:baseAccent(opt.display,opt.base,'形容詞');
+- if(!aa.length&&kana(opt.display))aa=accentData.predicateReading?.[opt.base+'\t形容詞']||[];
++ 
+  if(!aa.length)return null;
+  const stem=opt.base==='いい'?'よ':opt.base.slice(0,-1);
+  if(!reading.startsWith(stem))return null;
+@@ -796,36 +796,37 @@
+  const m=window.A5Morph.predicateChain(f.surface,reading);
+  return {values:m?.values||[],trace:m?.trace||[],source:m?.values.length?source:'連結のアクセント要確認'};
+ }
+-// Re-extract standalone noun aType from POS-aware records instead of the
+-// legacy flat accent index. The compact lexical fallback uses category
+-// specific aType and excludes rank-1 variants when a rank-0 entry exists.
++// Look up standalone noun aType in the lossless original-row index.
++// Never substitute a different lexical category or compound connection rule.
+ function standaloneNounAccent(s,r,proper=false){
+- const word=norm(s),k=hira(norm(r)),valid=a=>unique(a.filter(v=>Number.isInteger(v)&&v>=0&&v<=moraCount(k)));
+- const evidence=window.A5Morph?.nounAccentEvidence(word,k,proper);
+- if(evidence)return {values:evidence.values,source:evidence.values.length?(evidence.proper?'UniDic（固有名詞・表記と読み一致）':'UniDic（名詞・表記と読み一致）'):'UniDic（語彙アクセント要確認）'};
+- const all=(lexical[word]||[]).filter(v=>v[0]===k&&v[2].includes('名詞'));
+- if(!all.length)return proper&&window.A5Morph?.nounAccentEvidence(word,k)?{values:[],source:'固有名詞（アクセント要確認）'}:null;
+- const primary=all.filter(v=>v[4]===0),category=primary.flatMap(v=>(v[5]||[]).filter(t=>t[0]==='名詞'));
+- // Explicit proper-noun classification must not fall through to an ordinary noun.
+- if(proper&&category.length)return {values:[],source:'固有名詞（アクセント要確認）'};
+- const values=valid(category.length?category.flatMap(v=>v[2]):(primary.length?primary:all).flatMap(v=>v[3]));
+- return {values,source:values.length?'UniDic（名詞・表記と読み一致）':'UniDic（語彙アクセント要確認）'};
+-}
+-function accents(s,r,kind='word',pos='',picked=null){if(kind!=='word'||!r||conditionalClause(norm(s)))return {values:[],source:''};const k=hira(norm(r)),exact=accentData.exact[norm(s)+'\t'+k];
++ const U=window.A5UniDic;
++ const a=U.evidence(s,r,proper?'固有名詞':'名詞');
++ if(a)return {values:a.values,source:a.source};
++ // A known homograph in another POS is not a candidate for this noun.
++ if(U.exact(s,r).length)return {values:[],source:'UniDic原データ（指定品詞の語彙項目なし）'};
++ return null;
++}
++function accents(s,r,kind='word',pos='',picked=null){if(kind!=='word'||!r||conditionalClause(norm(s)))return {values:[],source:''};const k=hira(norm(r));
+  const ps=pos?[pos]:partsOfSpeech(s,r,kind).values;
+  // An explicit standalone noun (or unambiguous automatic noun) must never
+  // pick up the accent of an unrelated proper noun or affix in the flat index.
+  const nounOnly=ps.length>0&&ps.every(p=>p==='名詞'||p==='固有名詞');
+- if(nounOnly){const a=standaloneNounAccent(s,k,pos==='固有名詞');if(a)return a;}
++ if(nounOnly){const a=standaloneNounAccent(s,k,pos==='固有名詞'||!pos&&window.A5UniDic.pureProper(s,k));if(a)return a;}
+  if(picked?.chain){const a=chainAccent(picked,k);if(a)return a;}
++ const heads=ps.filter(p=>['動詞','形容詞','形状詞'].includes(p));
++ if(heads.length===1&&(!picked||picked.base===k)){
++  const a=window.A5UniDic.evidence(s,k,heads[0],true,picked?.group||'');
++  if(a)return {values:a.values,source:a.source};
++ }
+  if(ps.includes('動詞')){const opts=picked?[picked]:conjugationOptions(s,k,'動詞',kind);if(opts.length===1){const a=chainAccent(opts[0],k)||sahenPhrases(opts[0],k);if(a)return a;}}
+ 
+  for(const p of ps){const options=picked?[picked]:conjugationOptions(s,k,p,kind);const direct=negativePhrases(s,k,p,options.length===1?options[0]:null);if(direct)return direct;}
+  const hits=[],preferredHits=[];let standardRuleUsed=false,adjectiveRuleUsed=false,allPreferred=true,productiveSuru=false;for(const p of ps){const options=picked?[picked]:conjugationOptions(s,r,p,kind);for(const opt of options){if(opt.productive)productiveSuru=true;const key=opt.display+'\t'+opt.base+'\t'+p+'\t'+k;const rule=p==='動詞'?regularVerbAccent(opt,k):p==='形容詞'?regularAdjectiveAccent(opt,k):null;if(rule){standardRuleUsed=true;if(p==='形容詞')adjectiveRuleUsed=true;}const specific=k===opt.base?(opt.baseValues?.length?opt.baseValues:p==='動詞'?suruBaseAccent(opt):[]):[];let v=specific.length?specific:rule?.values||inflectionAccent[key]||[];if(!v.length&&!opt.productive&&kana(opt.display))v=inflectionByReading.get(opt.base+'\t'+p+'\t'+k)||[];if(!v.length&&p==='形容詞'&&opt.base==='いい'&&k.startsWith('よ'))v=inflectionByReading.get('よい\t形容詞\t'+k)||[];if(v.length){hits.push(...v);if(rule?.preferred!=null)preferredHits.push(rule.preferred);else if(v.length===1)preferredHits.push(v[0]);else allPreferred=false}}}
+  if(hits.length)return {values:unique(hits),...(adjectiveRuleUsed&&allPreferred&&unique(preferredHits).length===1?{preferred:preferredHits[0]}:{}),source:adjectiveRuleUsed?'UniDic（辞書の見出し形）＋形容詞活用規則（規範型・変異型）':standardRuleUsed?'UniDic（辞書形）＋東京方言の活用アクセント規則':k===picked?.base?'UniDic':'UniDic＋活用・結合規則'};
+- if(productiveSuru){const values=unique(lexicalRows(s).filter(v=>v[0]===k&&v[2].includes('動詞')).flatMap(v=>v[3]));return {values,source:values.length?'UniDic（一般語彙・動詞）':'入力表現（アクセント要確認）'};}
+- if(exact?.length)return {values:exact,source:'UniDic'};
+- const general=[...new Set(lexicalRows(s).filter(v=>v[0]===k).flatMap(v=>v[3]))].sort((a,b)=>a-b);if(general.length)return {values:general,source:'UniDic（一般語彙）'};
++ if(productiveSuru){const values=window.A5UniDic.evidence(s,k,'動詞')?.values||[];return {values,source:values.length?'UniDic（一般語彙・動詞）':'入力表現（アクセント要確認）'};}
++ const direct=ps.length?ps.map(p=>window.A5UniDic.evidence(s,k,p)).filter(Boolean):[window.A5UniDic.evidence(s,k)].filter(Boolean);
++ if(direct.length)return {values:unique(direct.flatMap(a=>a.values)),source:'UniDic原データ（品詞・表記／読み照合）'};
++ if(window.A5UniDic.exact(s,k).length&&pos)return {values:[],source:'UniDic原データ（指定品詞の語彙項目なし）'};
+  if(ps.includes('名詞')||ps.includes('固有名詞')||!ps.length){const branch=rightBranchCompound(norm(s),k);if(branch)return branch;}
+  const morph=window.A5Morph?.analyze(norm(s),k);if(morph?.values.length&&(!pos||morph.positions.includes(pos)||['形状詞','固有名詞'].includes(pos)&&morph.positions.includes('名詞')))return {values:morph.values,source:morph.source,trace:morph.trace};
+  for(const p of ps){
+@@ -835,7 +836,7 @@
+  }
+  if(ps.includes('名詞')||ps.includes('固有名詞')||!ps.length){const c=compoundAccent(norm(s),k);if(c)return c;}
+  if(k.endsWith('ます')&&(data?.conjugations||[]).some(x=>x[0]===k&&x[1].includes('（ます形／丁寧）'))&&ps.includes('動詞'))return {values:[Math.max(1,[...k.replace(/[ゃゅょぁぃぅぇぉゎ]/g,'')].length-1)],source:'UniDic（ます結合規則）'};
+- if(kana(norm(s))&&accentData.reading[k]?.length)return {values:accentData.reading[k],source:'UniDic（読み一致）'};
++ 
+  return {values:[],source:''};
+ }
+ function partsOfSpeech(s,r,kind='word'){
+@@ -871,7 +872,7 @@
+  const exactKey=word+'\t'+reading, key=exactKey+'\t'+pos;
+  let values=baseAccent(word,reading,pos),source=values.length?'UniDic（辞書の見出し形）':'';
+  if(picked?.baseValues?.length){values=picked.baseValues;source='UniDic（辞書の見出し形・活用型一致）'}
+- if(!values.length&&!picked?.productive&&kana(word)){values=accentData.predicateReading?.[reading+'\t'+pos]||[];if(values.length)source='UniDic（辞書の見出し形・読み一致）'}
++ 
+  let groups=pos==='動詞'?accentData.groupExact?.[exactKey]||[]:[],groupSource=groups.length?'UniDic（活用型）':'';
+  if(pos==='動詞'&&!groups.length&&kana(word)){groups=accentData.groupReading?.[reading]||[];if(groups.length)groupSource='UniDic（読み一致）'}
+  if(pos==='動詞'&&picked?.group){groups=[picked.group];groupSource='UniDic（活用型）'}
+--- a5-morphology.js
++++ a5-morphology.js
+@@ -134,6 +134,8 @@
+  // aType is independent of the contextual connection rule (tag[5]).
+  // A normal noun and a homographic place name are different lexical entries.
+ function nounAccentEvidence(surface,reading,properOnly=false){
++ const U=window.A5UniDic;
++ if(U?.ready){const a=U.evidence(surface,reading,properOnly?'固有名詞':'名詞');return a?{values:a.values,proper:properOnly}:null;}
+  if(!lex)return null;
+  const s=norm(surface),r=hira(norm(reading));
+  const rows=(lex.entries[s]||[]).filter(t=>t[0]===r&&tag(t)[0]==='名詞'&&tag(t)[1]!=='助動詞語幹');
+@@ -148,12 +150,14 @@
+ function properNoun(surface,reading=''){
+  const s=norm(surface),r=hira(norm(reading));if(!lex||!s)return false;
+  const proper=(w,read,asPrefix=false)=>{const list=(lex.entries[w]||[]).filter(t=>!read||(asPrefix?read.startsWith(t[0]):read===t[0])).filter(t=>tag(t)[0]==='名詞'&&tag(t)[1]!=='助動詞語幹');return list.some(t=>tag(t)[1]==='固有名詞')&&!list.some(t=>tag(t)[1]!=='固有名詞')};
++ const direct=window.A5UniDic?.pureProper(s,r);if(direct!==null&&direct!==undefined)return direct;
+  if(proper(s,r))return true;
+  const suffix=/(?:駅|空港|港|市|町|村|県|府|都|区|大学|大学院|高校|中学校|小学校|病院|美術館|博物館|図書館|公園|神社|寺|城|タワー|山|川|湖|島)$/;
+  const m=s.match(suffix);return !!m&&m.index>0&&proper(s.slice(0,m.index),r,true);
+ }
+ // Exact dictionary-form entries, separated by UniDic conjugation class.
+ function lemmaProfiles(surface,reading){
++ if(window.A5UniDic?.ready)return window.A5UniDic.lemmaProfiles(surface,reading);
+  if(!lex)return [];
+  const rows=(lex.entries[norm(surface)]||[]).filter(t=>t[0]===hira(reading)&&tag(t)[0]==='動詞'&&['終止形-一般','連体形-一般'].includes(tag(t)[4]));
+  const profiles={};
