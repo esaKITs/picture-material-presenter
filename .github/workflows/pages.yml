@@ -48,6 +48,7 @@ jobs:
             ':(exclude)tests/library-v01742.cjs' \
             ':(exclude)tests/library-v01743.cjs' \
             ':(exclude)tests/terminology-v01744.cjs' \
+            ':(exclude)tests/workspace-v0180.cjs' \
             ':(exclude).github/workflows/pages.yml'; then
             echo "retest=false" >> "$GITHUB_OUTPUT"
             echo "Archive source and historical tests match the deployed baseline byte-for-byte; all archive checksums still run. The promoted public build is always tested."
