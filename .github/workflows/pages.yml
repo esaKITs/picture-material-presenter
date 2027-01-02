@@ -64,6 +64,8 @@ jobs:
             ':(exclude)release/v0.18.4-public.sha256' \
             ':(exclude)tests/unidic-v0184.cjs' \
             ':(exclude)tests/noun-extraction-v0184.cjs' \
+            ':(exclude)release/v0.18.5/**' \
+            ':(exclude)tests/kana-pitch-v0185.cjs' \
             ':(exclude).github/workflows/pages.yml'; then
             echo "retest=false" >> "$GITHUB_OUTPUT"
             echo "Archive source and historical tests match the deployed baseline byte-for-byte; all archive checksums still run. The promoted public build is always tested."
@@ -643,6 +645,19 @@ jobs:
           assert updated[:m.start()] + m.group() + updated[m.start()+len(title):] == original
           print("Verified stable public title; all other HTML bytes unchanged.")
           PY
+
+      - name: Apply kana-only pitch clearance v0.18.5
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 release/v0.18.5/apply.py _site
+          grep -qF '<title>絵教材プレゼンター（Picture Material Presenter） | esaKITs</title>' _site/index.html
+          grep -qF '>v0.18.5</span>' _site/index.html
+          grep -qF '<meta name="robots" content="index,follow">' _site/index.html
+          export NODE_PATH="$RUNNER_TEMP/a5-browser-test/node_modules"
+          export A5_CHROME="$(command -v google-chrome || true)"
+          node tests/kana-pitch-v0185.cjs _site chromium
+          node tests/kana-pitch-v0185.cjs _site webkit
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
