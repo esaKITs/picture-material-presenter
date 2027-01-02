@@ -37,6 +37,9 @@ jobs:
             ':(exclude)README.ja.md' \
             ':(exclude)CITATION.cff' \
             ':(exclude)CHANGELOG.md' \
+            ':(exclude)release/v0.17.42/**' \
+            ':(exclude)release/v0.17.42.sha256' \
+            ':(exclude)tests/library-v01742.cjs' \
             ':(exclude).github/workflows/pages.yml'; then
             echo "retest=false" >> "$GITHUB_OUTPUT"
             echo "Archive source and historical tests match the deployed baseline byte-for-byte; all archive checksums still run. The promoted public build is always tested."
@@ -378,6 +381,11 @@ jobs:
           cp -a _site/check-v01740 _site/check-v01741
           cp -a release/v0.17.41/. _site/check-v01741/
           (cd _site/check-v01741 && sha256sum --check --strict ../../release/v0.17.41.sha256)
+          # Separate new preview; public root unchanged.
+          cp -a _site/check-v01741 _site/check-v01742
+          cp release/v0.17.42/a5-card-library.js release/v0.17.42/a5-card-library.css _site/check-v01742/
+          python3 release/v0.17.42/apply.py _site/check-v01742
+          (cd _site/check-v01742 && sha256sum --check --strict ../../release/v0.17.42.sha256)
           touch _site/.nojekyll
 
       - name: Promote the exact verified v0.17.41 build to the public root
@@ -485,6 +493,15 @@ jobs:
           node tests/pitch-height-labels-v01737.cjs _site/check-v01738 chromium
           node tests/romaji-geometry-v01736.cjs _site/check-v01738 chromium
           (cd _site/check-v01738 && sha256sum --check --strict ../../release/v0.17.38.sha256)
+          (cd _site && sha256sum --check --strict ../release/v0.17.41.sha256)
+
+      - name: Verify card library preview on desktop and mobile
+        shell: bash
+        run: |
+          set -euo pipefail
+          export NODE_PATH="$RUNNER_TEMP/a5-browser-test/node_modules"
+          export A5_CHROME="$(command -v google-chrome || true)"
+          node tests/library-v01742.cjs _site/check-v01742 chromium
           (cd _site && sha256sum --check --strict ../release/v0.17.41.sha256)
 
       - name: Verify public v0.17.41 protection, editable teacher packages and quiz export
