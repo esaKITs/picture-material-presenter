@@ -53,6 +53,9 @@ jobs:
             ':(exclude)release/v0.18.1/**' \
             ':(exclude)release/v0.18.1.sha256' \
             ':(exclude)tests/romaji-nucleus-v0181.cjs' \
+            ':(exclude)release/v0.18.2/**' \
+            ':(exclude)release/v0.18.2.sha256' \
+            ':(exclude)tests/pitch-clearance-v0182.cjs' \
             ':(exclude).github/workflows/pages.yml'; then
             echo "retest=false" >> "$GITHUB_OUTPUT"
             echo "Archive source and historical tests match the deployed baseline byte-for-byte; all archive checksums still run. The promoted public build is always tested."
@@ -417,6 +420,9 @@ jobs:
           cp -a _site/check-v0180 _site/check-v0181
           python3 release/v0.18.1/apply.py _site/check-v0181
           (cd _site/check-v0181 && sha256sum --check --strict ../../release/v0.18.1.sha256)
+          cp -a _site/check-v0181 _site/check-v0182
+          python3 release/v0.18.2/apply.py _site/check-v0182
+          (cd _site/check-v0182 && sha256sum --check --strict ../../release/v0.18.2.sha256)
           touch _site/.nojekyll
 
       - name: Promote the exact verified v0.18.0 build to the public root
@@ -453,15 +459,15 @@ jobs:
           else
             "$RUNNER_TEMP/a5-browser-test/node_modules/.bin/playwright" install chromium
           fi
-      - name: Verify v0.18.1 Roman-script nucleus in teacher and learner views
+      - name: Verify v0.18.2 nucleus and pitch clearance in teacher and learner views
         shell: bash
         run: |
           set -euo pipefail
           export NODE_PATH="$RUNNER_TEMP/a5-browser-test/node_modules"
           export A5_CHROME="$(command -v google-chrome || true)"
-          node tests/romaji-nucleus-v0181.cjs _site/check-v0181 chromium
+          node tests/pitch-clearance-v0182.cjs _site/check-v0182 chromium
           "$RUNNER_TEMP/a5-browser-test/node_modules/.bin/playwright" install --with-deps webkit
-          node tests/romaji-nucleus-v0181.cjs _site/check-v0181 webkit
+          node tests/pitch-clearance-v0182.cjs _site/check-v0182 webkit
       - name: Retest archived v0.17.34 if archived source changed
         if: steps.archive-check.outputs.retest == 'true'
         shell: bash
