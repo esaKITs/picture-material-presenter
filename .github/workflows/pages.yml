@@ -56,6 +56,9 @@ jobs:
             ':(exclude)release/v0.18.2/**' \
             ':(exclude)release/v0.18.2.sha256' \
             ':(exclude)tests/pitch-clearance-v0182.cjs' \
+            ':(exclude)release/v0.18.3/**' \
+            ':(exclude)release/v0.18.3.sha256' \
+            ':(exclude)tests/noun-extraction-v0183.cjs' \
             ':(exclude).github/workflows/pages.yml'; then
             echo "retest=false" >> "$GITHUB_OUTPUT"
             echo "Archive source and historical tests match the deployed baseline byte-for-byte; all archive checksums still run. The promoted public build is always tested."
@@ -423,6 +426,9 @@ jobs:
           cp -a _site/check-v0181 _site/check-v0182
           python3 release/v0.18.2/apply.py _site/check-v0182
           (cd _site/check-v0182 && sha256sum --check --strict ../../release/v0.18.2.sha256)
+          cp -a _site/check-v0182 _site/check-v0183
+          python3 release/v0.18.3/apply.py _site/check-v0183
+          (cd _site/check-v0183 && sha256sum --check --strict ../../release/v0.18.3.sha256)
           touch _site/.nojekyll
 
       - name: Promote the exact verified v0.18.0 build to the public root
@@ -466,8 +472,12 @@ jobs:
           export NODE_PATH="$RUNNER_TEMP/a5-browser-test/node_modules"
           export A5_CHROME="$(command -v google-chrome || true)"
           node tests/pitch-clearance-v0182.cjs _site/check-v0182 chromium
+          node tests/pitch-clearance-v0182.cjs _site/check-v0183 chromium
+          node tests/noun-extraction-v0183.cjs _site/check-v0183 chromium
           "$RUNNER_TEMP/a5-browser-test/node_modules/.bin/playwright" install --with-deps webkit
           node tests/pitch-clearance-v0182.cjs _site/check-v0182 webkit
+          node tests/pitch-clearance-v0182.cjs _site/check-v0183 webkit
+          node tests/noun-extraction-v0183.cjs _site/check-v0183 webkit
       - name: Retest archived v0.17.34 if archived source changed
         if: steps.archive-check.outputs.retest == 'true'
         shell: bash
