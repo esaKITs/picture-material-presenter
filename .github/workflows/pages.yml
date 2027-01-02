@@ -633,9 +633,9 @@ jobs:
           original = p.read_bytes()
           title = "<title>絵教材プレゼンター（Picture Material Presenter） | esaKITs</title>".encode("utf-8")
           pattern = rb"<title>[^<]*</title>"
-          matches = list(re.finditer(pattern, original))
-          assert len(matches) == 1, "Expected exactly one page title"
-          m = matches[0]
+          head_end = original.index(b"</head>")
+          m = re.search(pattern, original[:head_end])
+          assert m is not None and b"esaKITs" in m.group(), "Expected esaKITs document title"
           updated = original[:m.start()] + title + original[m.end():]
           assert updated.count(title) == 1
           assert b'<meta name="robots" content="index,follow">' in updated
