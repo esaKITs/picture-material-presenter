@@ -40,9 +40,11 @@ jobs:
             ':(exclude)release/v0.17.42/**' \
             ':(exclude)release/v0.17.43/**' \
             ':(exclude)release/v0.17.44/**' \
+            ':(exclude)release/v0.18.0/**' \
             ':(exclude)release/v0.17.42.sha256' \
             ':(exclude)release/v0.17.43.sha256' \
             ':(exclude)release/v0.17.44.sha256' \
+            ':(exclude)release/v0.18.0.sha256' \
             ':(exclude)tests/library-v01742.cjs' \
             ':(exclude)tests/library-v01743.cjs' \
             ':(exclude)tests/terminology-v01744.cjs' \
@@ -399,16 +401,23 @@ jobs:
           cp -a _site/check-v01743 _site/check-v01744
           python3 release/v0.17.44/apply.py _site/check-v01744
           (cd _site/check-v01744 && sha256sum --check --strict ../../release/v0.17.44.sha256)
+          # Promote verified library and terminology preview with release metadata only.
+          cp -a _site/check-v01744 _site/check-v0180
+          python3 release/v0.18.0/apply.py _site/check-v0180
+          (cd _site/check-v0180 && sha256sum --check --strict ../../release/v0.18.0.sha256)
+          diff -qr _site/check-v01744 _site/check-v0180 > /tmp/a5-release-diff || test "$?" = 1
+          test "$(wc -l < /tmp/a5-release-diff)" -eq 1
+          grep -q 'index.html.*differ' /tmp/a5-release-diff
           touch _site/.nojekyll
 
-      - name: Promote the exact verified v0.17.41 build to the public root
+      - name: Promote the exact verified v0.18.0 build to the public root
         shell: bash
         run: |
           set -euo pipefail
           mkdir _public
-          cp -a _site/check-v01741/. _public/
-          (cd _public && sha256sum --check --strict ../release/v0.17.41.sha256)
-          diff -qr _site/check-v01741 _public
+          cp -a _site/check-v0180/. _public/
+          (cd _public && sha256sum --check --strict ../release/v0.18.0.sha256)
+          diff -qr _site/check-v0180 _public
           grep -qF '<link rel="canonical" href="https://esakits.github.io/picture-material-presenter/">' _public/index.html
           if grep -Ei '<meta[^>]*robots[^>]*noindex' _public/index.html; then exit 1; fi
           test -s _public/learner.html
@@ -421,7 +430,7 @@ jobs:
           touch _public/.nojekyll
           mv _site _previous_root
           mv _public _site
-          cmp _site/index.html _site/check-v01741/index.html
+          cmp _site/index.html _site/check-v0180/index.html
           node tests/demo-image-v01730.cjs _site
 
       - name: Install browser test dependencies
@@ -467,7 +476,7 @@ jobs:
           node tests/output-browser-v01735.cjs _site/check-v01735
           node tests/release-readiness-v01735.cjs _site/check-v01735
           (cd _site/check-v01735 && sha256sum --check --strict ../../release/v0.17.35.sha256)
-          (cd _site && sha256sum --check --strict ../release/v0.17.41.sha256)
+          (cd _site && sha256sum --check --strict ../release/v0.18.0.sha256)
 
       - name: Retest v0.17.36 if archived source changed
         if: steps.archive-check.outputs.retest == 'true'
@@ -479,7 +488,7 @@ jobs:
           node tests/workspace-v01736.cjs _site/check-v01736 chromium
           node tests/romaji-geometry-v01736.cjs _site/check-v01736 chromium
           (cd _site/check-v01736 && sha256sum --check --strict ../../release/v0.17.36.sha256)
-          (cd _site && sha256sum --check --strict ../release/v0.17.41.sha256)
+          (cd _site && sha256sum --check --strict ../release/v0.18.0.sha256)
 
       - name: Retest v0.17.37 if archived source changed
         if: steps.archive-check.outputs.retest == 'true'
@@ -492,7 +501,7 @@ jobs:
           node tests/workspace-v01737.cjs _site/check-v01737 chromium
           node tests/romaji-geometry-v01736.cjs _site/check-v01737 chromium
           (cd _site/check-v01737 && sha256sum --check --strict ../../release/v0.17.37.sha256)
-          (cd _site && sha256sum --check --strict ../release/v0.17.41.sha256)
+          (cd _site && sha256sum --check --strict ../release/v0.18.0.sha256)
 
       - name: Retest v0.17.38 if archived source changed
         if: steps.archive-check.outputs.retest == 'true'
@@ -506,9 +515,9 @@ jobs:
           node tests/pitch-height-labels-v01737.cjs _site/check-v01738 chromium
           node tests/romaji-geometry-v01736.cjs _site/check-v01738 chromium
           (cd _site/check-v01738 && sha256sum --check --strict ../../release/v0.17.38.sha256)
-          (cd _site && sha256sum --check --strict ../release/v0.17.41.sha256)
+          (cd _site && sha256sum --check --strict ../release/v0.18.0.sha256)
 
-      - name: Verify card library preview on desktop and mobile
+      - name: Verify card library and terminology on desktop and mobile
         shell: bash
         run: |
           set -euo pipefail
@@ -518,9 +527,11 @@ jobs:
           node tests/library-v01743.cjs _site/check-v01743 chromium
           node tests/library-v01743.cjs _site/check-v01744 chromium
           node tests/terminology-v01744.cjs _site/check-v01744 chromium
-          (cd _site && sha256sum --check --strict ../release/v0.17.41.sha256)
+          node tests/library-v01743.cjs _site chromium
+          node tests/terminology-v01744.cjs _site chromium
+          (cd _site && sha256sum --check --strict ../release/v0.18.0.sha256)
 
-      - name: Verify public v0.17.41 protection, editable teacher packages and quiz export
+      - name: Verify public v0.18.0 protection, editable teacher packages and quiz export
         shell: bash
         run: |
           set -euo pipefail
@@ -529,12 +540,12 @@ jobs:
           node tests/image-protection-v01741.cjs _site chromium
           node tests/google-quiz-v01740.cjs _site
           node tests/quiz-print-v01740.cjs _site chromium
-          node tests/workspace-v01741.cjs _site chromium
+          node tests/workspace-v0180.cjs _site chromium
           node tests/pptx-home-v01740.cjs _site chromium
           node tests/pitch-height-labels-v01737.cjs _site chromium
           node tests/romaji-geometry-v01736.cjs _site chromium
           (cd _site/check-v01741 && sha256sum --check --strict ../../release/v0.17.41.sha256)
-          (cd _site && sha256sum --check --strict ../release/v0.17.41.sha256)
+          (cd _site && sha256sum --check --strict ../release/v0.18.0.sha256)
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3

@@ -6,7 +6,7 @@
 
 [**Open Picture Material Presenter**](https://esakits.github.io/picture-material-presenter/) · [Japanese documentation](README.ja.md) · [esaKITs tools](https://esakits.github.io/)
 
-Current public version: **v0.17.41** (2 January 2027).
+Current public version: **v0.18.0** (3 January 2027).
 
 Picture Material Presenter helps Japanese language teachers turn existing picture cards, illustrations, PDFs and vocabulary lists into interactive classroom materials. Instead of preparing separate PowerPoint slides for every combination of picture, answer, conjugation and pronunciation information, teachers can reuse a single set of materials and control what is displayed during a lesson.
 
@@ -17,6 +17,7 @@ It is designed for vocabulary introduction and retrieval practice, verb and adje
 | Teaching task | Features |
 | --- | --- |
 | Prepare materials | Import images and PDFs; use Excel, CSV, PDF or TXT lists, or directly enter words, sentences or conversations; edit answers and reuse teacher material files. |
+| Organise and reuse materials | Build a teaching material library with thumbnails, search, textbook/edition/lesson/POS/tag filters, editing, duplication and deletion; select existing cards to build new sets. |
 | Present picture cards | Reveal and hide answers; move between cards; shuffle; switch between monochrome and colour; enter full-screen mode. |
 | Teach Japanese vocabulary and grammar | Switch between hiragana, katakana, kanji, kanji with furigana and romaji; select verb/adjective forms; show two forms together or in stages. |
 | Teach pronunciation | Show pitch-accent nuclei, pitch curves, and dotted-circle markings for morae in vowel-devoicing environments when the relevant data is available. |
@@ -36,6 +37,12 @@ It is designed for vocabulary introduction and retrieval practice, verb and adje
 5. Under **ファイル** (File), select **自分用に保存** (Save for yourself) to back up a teacher material file. Under **配布・出力** (Distribute/export), choose **学習者に配る**, **教師に配る**, **小テストを作る**, or **PowerPointに書き出す**.
 
 The built-in sample contains ten example cards. Automated browser tests cover classroom workflows, dictionary lookup, phonetic markings, legacy teacher files, import/export and persistence. Chromium desktop/mobile viewports and iPhone/iPad-sized WebKit profiles were tested; these are not physical-device tests.
+
+## Teaching material library
+
+Open **教材ライブラリ** (Teaching material library) from the home screen or File menu. Add cards from a current or saved teacher material set, or add individual cards. Classify cards by textbook, edition, lesson, part of speech and tags; search across textbooks and select cards for a new set. Existing linguistic and phonetic data is retained. Verb forms use “dictionary form”; adjective headwords use “dictionary headword”, with a separate な setting for na-adjectives.
+
+Library data is stored in this browser's IndexedDB, not uploaded to a server. The backup button downloads one library file containing its cards and metadata to the browser's configured download destination. Restore that file on another device or browser to move the library. Existing teacher JSON material files remain supported.
 
 ## Japanese pronunciation features
 
@@ -71,7 +78,7 @@ The application is intended to reduce repetitive preparation and support flexibl
 
 Suggested software citation for the currently published version:
 
-> Esaki, T. (2027). *Picture Material Presenter by esaKITs* (Version 0.17.41) [Web application]. https://esakits.github.io/picture-material-presenter/
+> Esaki, T. (2027). *Picture Material Presenter by esaKITs* (Version 0.18.0) [Web application]. https://esakits.github.io/picture-material-presenter/
 
 See [CITATION.cff](CITATION.cff) and [CHANGELOG.md](CHANGELOG.md).
 
